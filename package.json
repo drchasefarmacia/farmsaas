@@ -1,0 +1,18 @@
+{
+  "name": "farmacia-isp",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "pnpm --filter admin dev",
+    "dev:storefront": "pnpm --filter storefront dev",
+    "build": "pnpm --filter admin build && pnpm --filter storefront build",
+    "build:admin": "pnpm --filter admin build",
+    "build:storefront": "pnpm --filter storefront build"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "prettier": "^3.2.0",
+    "eslint": "^8.57.0"
+  },
+  "engines": { "node": ">=20", "pnpm": ">=9" }
+}
