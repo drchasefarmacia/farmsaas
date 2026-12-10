@@ -1,0 +1,100 @@
+{% comment %}
+  Barra e Infografías de Cumplimiento Sanitario ISP (RM 2271/2022 · D.S. 466/1984)
+  Incluye: Teléfonos toxicológicos, enlaces BCN, Resoluciones ISP (3 sucursales),
+  cobertura comunal, WhatsApp solo consultas generales e infografías MINSAL.
+{% endcomment %}
+
+<section class="isp-compliance-wrapper" style="background:#f8fafc;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;padding:18px 0;font-size:13px;color:#334155;">
+  <div class="page-width" style="max-width:1280px;margin:0 auto;padding:0 20px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;align-items:start;">
+      <div>
+        <strong style="color:#0f172a;display:block;margin-bottom:4px;">Información Toxicológica (24/7)</strong>
+        <div>CITUC Emergencias Toxicológicas: <a href="tel:+56226353800" style="color:#0f766e;font-weight:700;">{{ section.settings.toxicology_phone }}</a></div>
+        <div style="font-size:12px;color:#64748b;margin-top:4px;">
+          WhatsApp consultas generales: <strong>{{ section.settings.whatsapp_number }}</strong><br>
+          <em>Prohibido enviar recetas médicas o pagos por WhatsApp o correo (RM 2271).</em>
+        </div>
+      </div>
+
+      <div>
+        <strong style="color:#0f172a;display:block;margin-bottom:4px;">Normativa Sanitaria Vigente (Art. 87° M)</strong>
+        <ul style="list-style:none;padding:0;margin:0;line-height:1.7;">
+          <li><a href="https://www.bcn.cl/leychile/navegar?idNorma=13613" target="_blank" rel="noopener noreferrer" style="color:#0f766e;text-decoration:underline;">Decreto N° 466/1984 (Reglamento de Farmacias)</a></li>
+          <li><a href="https://www.bcn.cl/leychile/navegar?idNorma=1026879" target="_blank" rel="noopener noreferrer" style="color:#0f766e;text-decoration:underline;">Decreto N° 3/2010 (Control de Productos Farmacéuticos)</a></li>
+          <li><a href="{{ section.settings.complaints_url }}" style="color:#b45309;font-weight:600;text-decoration:underline;">Libro de Reclamos Electrónico (Público)</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <strong style="color:#0f172a;display:block;margin-bottom:4px;">Autorización ISP y Sucursales</strong>
+        <div style="font-size:12px;line-height:1.6;">
+          {{ section.settings.branches_resolutions | newline_to_br }}
+        </div>
+        {% if section.settings.coverage_text != blank %}
+          <div style="font-size:12px;color:#64748b;margin-top:4px;">
+            <strong>Cobertura y despacho:</strong> {{ section.settings.coverage_text }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if section.settings.infographic_image != blank %}
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;text-align:center;">
+        <p style="font-size:12px;font-weight:700;color:#0f172a;margin:0 0 8px;">Uso Racional de Medicamentos — Infografía Oficial MINSAL (Art. 87° L)</p>
+        <img
+          src="{{ section.settings.infographic_image | image_url: width: 1200 }}"
+          alt="Infografía Uso Racional de Medicamentos MINSAL"
+          loading="lazy"
+          style="max-width:100%;height:auto;border-radius:10px;border:1px solid #cbd5e1;"
+        >
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Barra Normativa ISP",
+  "settings": [
+    {
+      "type": "text",
+      "id": "toxicology_phone",
+      "label": "Teléfono Toxicológico (CITUC)",
+      "default": "+56 2 2635 3800"
+    },
+    {
+      "type": "text",
+      "id": "whatsapp_number",
+      "label": "WhatsApp Business (solo consultas generales)",
+      "default": "+56 9 0000 0000"
+    },
+    {
+      "type": "url",
+      "id": "complaints_url",
+      "label": "Enlace al Libro de Reclamos"
+    },
+    {
+      "type": "textarea",
+      "id": "branches_resolutions",
+      "label": "Sucursales y Resoluciones ISP",
+      "default": "Sucursal 1: Resolución ISP en trámite\nSucursal 2: Resolución ISP en trámite\nSucursal 3: Resolución ISP en trámite"
+    },
+    {
+      "type": "text",
+      "id": "coverage_text",
+      "label": "Cobertura comunal y tiempo máximo de despacho",
+      "default": "Retiro en sucursal autorizada y despacho en comunas habilitadas (máx. 24h)."
+    },
+    {
+      "type": "image_picker",
+      "id": "infographic_image",
+      "label": "Infografía MINSAL Uso Racional de Medicamentos"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Barra Normativa ISP (RM 2271)"
+    }
+  ]
+}
+{% endschema %}

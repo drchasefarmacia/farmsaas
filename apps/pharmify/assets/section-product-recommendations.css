@@ -1,0 +1,29 @@
+.product-recommendations {
+  display: block;
+  z-index:0;
+  position: relative;
+}
+
+.product-recommendations:not(.product-recommendations--loaded) {
+  padding: 0;
+  margin: 0;
+}
+
+.product-recommendations__heading {
+  margin: 0;
+  margin-bottom: 3rem;
+}
+.product-recommendations__heading {
+  margin: 0;
+  margin-bottom: 3rem;
+    font-weight: 600;
+}
+@media screen and (min-width: 768px) {
+/*   .product-recommendations__heading {
+  font-size: 3.6rem;
+  } */
+}
+.product-recommendations recommendation-slider .swiper{padding-bottom: 5rem;}
+.product-recommendations recommendation-slider :is(.swiper-button-next, .swiper-button-prev) {top: auto;  bottom: 0;}
+.product-recommendations recommendation-slider :is(.swiper-button-next){    transform: translateX(100%);  right: calc(50% - 1em);}
+.product-recommendations recommendation-slider :is(.swiper-button-prev){    transform: translateX(-100%);  left: calc(50% - 1em);}

@@ -1,0 +1,149 @@
+{% comment %}
+  Libro de Reclamos Electrónico ISP (RM 2271 Secciones I.2.5 y II.2)
+  - Ingreso con Nombre, RUT, correo, teléfono, categoría y descripción
+  - Vista pública anonimizada con buscador por texto y categoría
+{% endcomment %}
+
+<section id="isp-complaints-book" style="max-width:960px;margin:32px auto;padding:24px;border:1px solid #cbd5e1;border-radius:16px;background:#fff;">
+  <h2 style="margin:0 0 6px;font-size:22px;font-weight:800;color:#0f172a;">Libro de Reclamos Electrónico</h2>
+  <p style="margin:0 0 20px;font-size:13px;color:#475569;">
+    Conforme a la Resolución RM 2271 del ISP, todo reclamo ingresado queda disponible de forma pública y anonimizada (resguardando los datos personales del reclamante).
+  </p>
+
+  <form id="isp-complaint-form" style="display:grid;gap:12px;padding-bottom:24px;border-bottom:1px solid #e2e8f0;margin-bottom:24px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <input type="text" name="complainant_full_name" required placeholder="Nombre completo *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
+      <input type="text" name="complainant_rut" required placeholder="RUT (ej. 12.345.678-9) *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <input type="email" name="complainant_email" required placeholder="Correo electrónico *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
+      <input type="tel" name="complainant_phone" required placeholder="Teléfono *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
+    </div>
+    <select name="category" required style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#fff;">
+      <option value="">Selecciona tipo de reclamo *</option>
+      <option value="problemas_compra">Problemas de compra</option>
+      <option value="problemas_despacho">Problemas de despacho</option>
+      <option value="stock_medicamentos">Stock de medicamentos</option>
+      <option value="producto_faltante">Producto faltante</option>
+      <option value="sin_bioequivalente">Sin bioequivalente</option>
+      <option value="otro">Otro</option>
+    </select>
+    <textarea name="description" required rows="3" placeholder="Describe detalladamente tu reclamo o sugerencia *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;"></textarea>
+    <button type="submit" style="padding:12px 18px;background:#0f172a;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;justify-self:start;">
+      Ingresar Reclamo
+    </button>
+    <div id="isp-complaint-msg" style="display:none;padding:10px;border-radius:8px;font-size:13px;"></div>
+  </form>
+
+  <div>
+    <h3 style="margin:0 0 12px;font-size:16px;font-weight:700;color:#0f172a;">Consulta Pública de Reclamos (Anonimizada)</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <input id="isp-complaint-q" type="text" placeholder="Buscar por código o palabra clave..." style="flex:1;min-width:200px;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
+      <select id="isp-complaint-cat" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff;">
+        <option value="">Todas las categorías</option>
+        <option value="problemas_compra">Problemas de compra</option>
+        <option value="problemas_despacho">Problemas de despacho</option>
+        <option value="stock_medicamentos">Stock de medicamentos</option>
+        <option value="producto_faltante">Producto faltante</option>
+        <option value="sin_bioequivalente">Sin bioequivalente</option>
+        <option value="otro">Otro</option>
+      </select>
+      <button id="isp-complaint-search-btn" type="button" style="padding:9px 14px;background:#0f766e;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;">
+        Buscar
+      </button>
+    </div>
+    <div id="isp-complaints-list" style="display:grid;gap:10px;font-size:13px;color:#334155;"></div>
+  </div>
+</section>
+
+<script>
+(function() {
+  const apiBase = ({{ section.settings.saas_api_url | json }} || '').replace(/\/$/, '');
+  const form = document.getElementById('isp-complaint-form');
+  const msg = document.getElementById('isp-complaint-msg');
+  const listEl = document.getElementById('isp-complaints-list');
+  const qEl = document.getElementById('isp-complaint-q');
+  const catEl = document.getElementById('isp-complaint-cat');
+  const btn = document.getElementById('isp-complaint-search-btn');
+
+  async function loadPublic() {
+    if (!apiBase) {
+      listEl.innerHTML = '<p style="color:#64748b;">Configura la URL del SaaS Farmacéutico en el editor de temas para activar el libro de reclamos.</p>';
+      return;
+    }
+    const params = new URLSearchParams();
+    if (qEl.value.trim()) params.set('q', qEl.value.trim());
+    if (catEl.value) params.set('category', catEl.value);
+
+    try {
+      const res = await fetch(apiBase + '/api/pharmacy/complaints/public?' + params.toString());
+      const data = await res.json();
+      const items = data.complaints || [];
+      if (items.length === 0) {
+        listEl.innerHTML = '<p style="color:#64748b;">No se encontraron reclamos con los filtros actuales.</p>';
+        return;
+      }
+      listEl.innerHTML = items.map(function(c) {
+        return '<div style="padding:12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">' +
+          '<strong>' + c.complaint_code + ' · ' + c.category + '</strong>' +
+          '<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e2e8f0;">' + c.status + '</span>' +
+          '</div>' +
+          '<p style="margin:4px 0;">' + c.description + '</p>' +
+          (c.dt_resolution_text ? '<p style="margin:6px 0 0;color:#065f46;font-size:12px;"><strong>Respuesta DT:</strong> ' + c.dt_resolution_text + '</p>' : '') +
+          '</div>';
+      }).join('');
+    } catch (e) {
+      listEl.innerHTML = '<p style="color:#991b1b;">Error al cargar reclamos públicos.</p>';
+    }
+  }
+
+  if (btn) btn.addEventListener('click', loadPublic);
+  if (form) {
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(form).entries());
+      msg.style.display = 'block';
+      msg.style.background = '#f1f5f9';
+      msg.textContent = 'Registrando reclamo...';
+      try {
+        const res = await fetch(apiBase + '/api/pharmacy/complaints/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error al registrar reclamo.');
+        msg.style.background = '#ecfdf5';
+        msg.style.color = '#065f46';
+        msg.textContent = 'Reclamo registrado con código: ' + data.complaint_code;
+        form.reset();
+        loadPublic();
+      } catch (err) {
+        msg.style.background = '#fef2f2';
+        msg.style.color = '#991b1b';
+        msg.textContent = err.message;
+      }
+    });
+  }
+  loadPublic();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Libro de Reclamos ISP",
+  "settings": [
+    {
+      "type": "url",
+      "id": "saas_api_url",
+      "label": "URL Base del SaaS Farmacéutico (Next.js)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Libro de Reclamos Electrónico ISP"
+    }
+  ]
+}
+{% endschema %}

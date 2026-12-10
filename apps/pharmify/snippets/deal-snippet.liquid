@@ -1,0 +1,13 @@
+{% if product.metafields.custom.deal_time %}
+{% assign endTime = product.metafields.custom.deal_time | date: "%d %b %Y" %}
+<div class="product-deal-count" data-end-time="{{endTime}}">
+  <div class="deal-clock">
+    <ul>
+      <li class="days"></li>
+      <li class="hours"></li>
+      <li class="minutes"></li>
+      <li class="seconds"></li>
+    </ul>
+  </div>
+</div>
+{% endif %}

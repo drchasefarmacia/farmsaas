@@ -1,0 +1,141 @@
+{% comment %}
+  Formulario Privado de Solicitud con Receta Médica (RM 2271 + REV. 10)
+  - RUT + Fecha de nacimiento (bloquea menores de 18 años)
+  - Selector de sucursal autorizada (retiro en sucursal)
+  - Carga privada de receta directo al SaaS Next.js (NO se almacena en Shopify)
+{% endcomment %}
+
+<section id="isp-prescription-form" style="max-width:720px;margin:32px auto;padding:24px;border:1px solid #cbd5e1;border-radius:16px;background:#ffffff;box-shadow:0 2px 10px rgba(15,23,42,0.04);">
+  <h2 style="margin:0 0 6px;font-size:20px;font-weight:800;color:#0f172a;">
+    {{ section.settings.heading }}
+  </h2>
+  <p style="margin:0 0 18px;font-size:13px;color:#475569;line-height:1.5;">
+    Los medicamentos con receta se ofrecen para <strong>retiro en una sucursal autorizada</strong>. Un Químico Farmacéutico revisará tu receta antes del pago y se comprobará tu identidad y mayoría de edad al retirar.
+  </p>
+
+  <form id="isp-rx-form" enctype="multipart/form-data" style="display:grid;gap:14px;">
+    <input type="hidden" name="product_title" value="{{ product.title | default: 'Solicitud desde portal de recetas' | escape }}">
+    <input type="hidden" name="product_sku" value="{{ product.selected_or_first_available_variant.sku | escape }}">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <label style="display:block;font-size:12px;font-weight:700;color:#334155;">
+        RUT del paciente / adquirente *
+        <input type="text" name="buyer_rut" required placeholder="12.345.678-9" style="width:100%;margin-top:4px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
+      </label>
+      <label style="display:block;font-size:12px;font-weight:700;color:#334155;">
+        Fecha de nacimiento (solo mayores de 18) *
+        <input type="date" name="buyer_birth_date" required style="width:100%;margin-top:4px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
+      </label>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <label style="display:block;font-size:12px;font-weight:700;color:#334155;">
+        Correo electrónico (para envío de link de pago) *
+        <input type="email" name="buyer_email" required placeholder="paciente@correo.cl" style="width:100%;margin-top:4px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
+      </label>
+      <label style="display:block;font-size:12px;font-weight:700;color:#334155;">
+        Teléfono de contacto *
+        <input type="tel" name="buyer_phone" required placeholder="+56 9 1234 5678" style="width:100%;margin-top:4px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
+      </label>
+    </div>
+
+    <label style="display:block;font-size:12px;font-weight:700;color:#334155;">
+      Sucursal autorizada de retiro *
+      <select name="branch_code" required style="width:100%;margin-top:4px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#fff;">
+        <option value="SUC-01">Sucursal 1 (Retiro autorizado)</option>
+        <option value="SUC-02">Sucursal 2 (Retiro autorizado)</option>
+        <option value="SUC-03">Sucursal 3 (Retiro autorizado)</option>
+      </select>
+    </label>
+
+    <label style="display:block;font-size:12px;font-weight:700;color:#334155;">
+      Adjuntar Receta Médica (PDF, JPG o PNG — transmisión cifrada) *
+      <input type="file" name="prescription_file" accept=".pdf,image/jpeg,image/png,image/webp" required style="width:100%;margin-top:4px;padding:10px;border:1px dashed #0f766e;border-radius:8px;background:#f0fdfa;font-size:13px;">
+    </label>
+
+    <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#475569;">
+      <input type="checkbox" required style="margin-top:3px;">
+      <span>Declaro ser mayor de 18 años y autorizo el tratamiento confidencial de esta receta únicamente para su visación farmacéutica y expendio conforme a la Ley N° 21.719, Ley N° 20.584 y D.S. 466/1984.</span>
+    </label>
+
+    <button type="submit" style="padding:12px 18px;background:#0f766e;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;">
+      Enviar Receta a Revisión del Químico Farmacéutico
+    </button>
+
+    <div id="isp-rx-status" style="font-size:13px;display:none;padding:12px;border-radius:8px;"></div>
+  </form>
+</section>
+
+<script>
+(function() {
+  const form = document.getElementById('isp-rx-form');
+  const statusEl = document.getElementById('isp-rx-status');
+  const apiBase = {{ section.settings.saas_api_url | json }};
+
+  if (!form) return;
+
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    statusEl.style.display = 'block';
+    statusEl.style.background = '#f1f5f9';
+    statusEl.style.color = '#334155';
+    statusEl.textContent = 'Enviando receta de forma cifrada al Químico Farmacéutico...';
+
+    const fd = new FormData(form);
+    const dob = new Date(fd.get('buyer_birth_date'));
+    const today = new Date();
+    let age = today.getFullYear() - dob.getFullYear();
+    const m = today.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+
+    if (isNaN(age) || age < 18) {
+      statusEl.style.background = '#fef2f2';
+      statusEl.style.color = '#991b1b';
+      statusEl.textContent = 'Debes ser mayor de 18 años para solicitar medicamentos por medios electrónicos (RM 2271 ISP).';
+      return;
+    }
+
+    try {
+      const res = await fetch(apiBase.replace(/\/$/, '') + '/api/pharmacy/prescriptions/submit', {
+        method: 'POST',
+        body: fd
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'No fue posible registrar la receta.');
+
+      statusEl.style.background = '#ecfdf5';
+      statusEl.style.color = '#065f46';
+      statusEl.textContent = 'Receta recibida correctamente (Código: ' + data.reviewId + '). Cuando el Químico Farmacéutico la apruebe, recibirás el enlace de pago en tu correo.';
+      form.reset();
+    } catch (err) {
+      statusEl.style.background = '#fef2f2';
+      statusEl.style.color = '#991b1b';
+      statusEl.textContent = err.message;
+    }
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Formulario Receta QF",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Título",
+      "default": "Solicitud de Medicamento con Receta Médica"
+    },
+    {
+      "type": "url",
+      "id": "saas_api_url",
+      "label": "URL Base del SaaS Farmacéutico (Next.js)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Formulario Privado Receta QF"
+    }
+  ]
+}
+{% endschema %}

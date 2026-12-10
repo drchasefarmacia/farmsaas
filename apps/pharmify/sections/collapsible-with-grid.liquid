@@ -1,0 +1,795 @@
+{{ 'component-accordion-new.css' | asset_url | stylesheet_tag }}
+{{ 'collapsible-with-grid.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top | times: 0.45 | round: 0 }}px;
+      padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+    }
+
+    @media screen and (min-width: 1199px) {
+      .section-{{ section.id }}-padding {
+        padding-top: {{ section.settings.padding_top }}px;
+        padding-bottom: {{ section.settings.padding_bottom }}px;
+      }
+    }
+  .collapsible-content-grid-image .collapsible-content__grid .img_block.grid__item .collapsible-content__grid-item>.content_block .collapsible-btn:hover { background-color: rgba(var(--color-hover-button),var(--alpha-button-background))!important; color: rgba(var(--color-button-hover-text))!important;}
+  .collapsible-content-grid-image .dt-sc-accordion-container .dt-sc-accordion-content.open { height: auto;}
+  .collapsible-content-grid-image .dt-sc-accordion-container .dt-sc-accordion-content {  height: 0px; width: 100%; overflow: hidden;}
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="collapsible-content-grid-image collapsible-{{ section.settings.layout }}-layout isolate{% if section.settings.layout == 'section' %} page-width{% elsif section.settings.layout == 'none' %} content-container content-container--full-width{% endif %} {{ section.settings.custom_class_name }}">
+    {%- if section.settings.image_bg != blank -%}
+      <div
+        class="banner__media media fixed-banner"
+        style="background:url('{{ section.settings.image_bg | image_url: width: 3840 }}'); background-attachment: scroll; background-position: center; background-repeat: no-repeat; background-size: cover; z-index: -1;"
+      ></div>
+    {%- endif -%}
+    <div class="collapsible-content__wrapper section-{{ section.id }}-padding{% if section.settings.layout == 'section' %} content-container color-{{ section.settings.container_color_scheme }} gradient{% endif %}">
+      <div class=" page-width ">
+        {%- unless section.settings.title == blank -%}
+          <div class="title-wrapper-with-link title-wrapper--self-padded-mobile title-wrapper--no-top-margin collapsible-content__header content-align--{{ section.settings.column_alignment }}">
+            {%- if section.settings.sub_heading != blank -%}
+              <h6 class="sub-heading">{{ section.settings.sub_heading | escape }}</h6>
+            {%- endif -%}
+            {%- if section.settings.title != blank -%}
+              <h2 class="title {{ section.settings.heading_size }}">{{ section.settings.title | escape }}</h2>
+            {%- endif -%}
+            {%- if section.settings.description != blank -%}
+              <p class="description">{{ section.settings.description }}</p>
+            {%- endif -%}
+            {%- if section.settings.button_label != blank -%}
+              <a
+                {% if section.settings.button_link == blank %}
+                  role="link" aria-disabled="true"
+                {% else %}
+                  href="{{ section.settings.button_link }}"
+                {% endif %}
+                class="button{% if section.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}"
+              >
+                {{- section.settings.button_label | escape -}}
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endunless -%}
+        <div class="grid grid--1-col grid--2-col-tablet collapsible-content__grid{% if section.settings.desktop_layout == 'image_second' %} collapsible-content__grid--reverse{% endif %}">
+          <div class="img_block grid__item">
+            <div class="collapsible-content__grid-item">
+              <div class="collapsible-content__media collapsible-content__media--{{ section.settings.image_ratio }} media global-media-settings gradient">
+                {%- if section.settings.image != blank -%}
+                  <img
+                    srcset="
+                      {%- if section.settings.image.width >= 165 -%}{{ section.settings.image | image_url: width: 165 }} 165w,{%- endif -%}
+                      {%- if section.settings.image.width >= 360 -%}{{ section.settings.image | image_url: width: 360 }} 360w,{%- endif -%}
+                      {%- if section.settings.image.width >= 535 -%}{{ section.settings.image | image_url: width: 535 }} 535w,{%- endif -%}
+                      {%- if section.settings.image.width >= 750 -%}{{ section.settings.image | image_url: width: 750 }} 750w,{%- endif -%}
+                      {%- if section.settings.image.width >= 1070 -%}{{ section.settings.image | image_url: width: 1070 }} 1070w,{%- endif -%}
+                      {%- if section.settings.image.width >= 1250 -%}{{ section.settings.image | image_url: width: 1250 }} 1250w,{%- endif -%}
+                      {%- if section.settings.image.width >= 1500 -%}{{ section.settings.image | image_url: width: 1500 }} 1500w,{%- endif -%}
+                      {{ section.settings.image | image_url }} {{ section.settings.image.width }}w
+                    "
+                    src="{{ section.settings.image | image_url: width: 1500 }}"
+                    sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: 2 }}px, (min-width: 750px) calc((100vw - 130px) / 2), calc((100vw - 50px) / 2)"
+                    alt="{{ section.settings.image.alt | escape }}"
+                    loading="lazy"
+                    width="{{ section.settings.image.width }}"
+                    height="{{ section.settings.image.height }}"
+                  >
+                {% else %}
+                  {{ 'product-apparel-2' | placeholder_svg_tag: 'placeholder-svg' }}
+                {% endif %}
+              </div>
+              <div class="content_block">
+                <h4>{{ section.settings.head_title }}</h4>
+                <p>{{ section.settings.sub_title }}</p>
+                <a
+                  class="button collapsible-btn"
+                  style=" background:{{section.settings.grid_btn_background}};  color:{{section.settings.grid_btn_text_color}};"
+                  href="{{ section.settings.button_url }}"
+                >
+                  {{- section.settings.button_name -}}
+                </a>
+              </div>
+            </div>
+
+            <div class="collapsible-content__grid-item">
+              <div class="collapsible-content__media collapsible-content__media--{{ section.settings.image_ratio }} media global-media-settings gradient">
+                {%- if section.settings.image_1 != blank -%}
+                  <img
+                    srcset="
+                      {%- if section.settings.image_1.width >= 165 -%}{{ section.settings.image_1 | image_url: width: 165 }} 165w,{%- endif -%}
+                      {%- if section.settings.image_1.width >= 360 -%}{{ section.settings.image_1 | image_url: width: 360 }} 360w,{%- endif -%}
+                      {%- if section.settings.image_1.width >= 535 -%}{{ section.settings.image_1 | image_url: width: 535 }} 535w,{%- endif -%}
+                      {%- if section.settings.image_1.width >= 750 -%}{{ section.settings.image_1 | image_url: width: 750 }} 750w,{%- endif -%}
+                      {%- if section.settings.image_1.width >= 1070 -%}{{ section.settings.image_1 | image_url: width: 1070 }} 1070w,{%- endif -%}
+                      {%- if section.settings.image_1.width >= 1250 -%}{{ section.settings.image_1 | image_url: width: 1250 }} 1250w,{%- endif -%}
+                      {%- if section.settings.image_1.width >= 1500 -%}{{ section.settings.image_1 | image_url: width: 1500 }} 1500w,{%- endif -%}
+                      {{ section.settings.image_1 | image_url }} {{ section.settings.image_1.width }}w
+                    "
+                    src="{{ section.settings.image_1 | image_url: width: 1500 }}"
+                    sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: 2 }}px, (min-width: 750px) calc((100vw - 130px) / 2), calc((100vw - 50px) / 2)"
+                    alt="{{ section.settings.image_1.alt | escape }}"
+                    loading="lazy"
+                    width="{{ section.settings.image_1.width }}"
+                    height="{{ section.settings.image_1.height }}"
+                  >
+                {% else %}
+                  {{ 'product-apparel-4' | placeholder_svg_tag: 'placeholder-svg' }}
+                {% endif %}
+              </div>
+              <div class="content_block">
+                <h4>{{ section.settings.head_title_1 }}</h4>
+                <p>{{ section.settings.sub_title_1 }}</p>
+                <a
+                  class="button collapsible-btn"
+                  style=" background:{{section.settings.grid_btn_background_1}};  color:{{section.settings.grid_btn_text_color_1}};"
+                  href="{{ section.settings.button_url_1 }}"
+                >
+                  {{- section.settings.button_name_1 -}}
+                </a>
+              </div>
+            </div>
+
+            <div class="collapsible-content__grid-item">
+              <div class="collapsible-content__media collapsible-content__media--{{ section.settings.image_ratio }} media global-media-settings gradient">
+                {%- if section.settings.image_2 != blank -%}
+                  <img
+                    srcset="
+                      {%- if section.settings.image_2.width >= 165 -%}{{ section.settings.image_2| image_url: width: 165 }} 165w,{%- endif -%}
+                      {%- if section.settings.image_2.width >= 360 -%}{{ section.settings.image_2 | image_url: width: 360 }} 360w,{%- endif -%}
+                      {%- if section.settings.image_2.width >= 535 -%}{{ section.settings.image_2 | image_url: width: 535 }} 535w,{%- endif -%}
+                      {%- if section.settings.image_2.width >= 750 -%}{{ section.settings.image_2 | image_url: width: 750 }} 750w,{%- endif -%}
+                      {%- if section.settings.image_2.width >= 1070 -%}{{ section.settings.image_2 | image_url: width: 1070 }} 1070w,{%- endif -%}
+                      {%- if section.settings.image_2.width >= 1250 -%}{{ section.settings.image_2 | image_url: width: 1250 }} 1250w,{%- endif -%}
+                      {%- if section.settings.image_2.width >= 1500 -%}{{ section.settings.image_2 | image_url: width: 1500 }} 1500w,{%- endif -%}
+                      {{ section.settings.image_2 | image_url }} {{ section.settings.image_2.width }}w
+                    "
+                    src="{{ section.settings.image_2 | image_url: width: 1500 }}"
+                    sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: 2 }}px, (min-width: 750px) calc((100vw - 130px) / 2), calc((100vw - 50px) / 2)"
+                    alt="{{ section.settings.image_2.alt | escape }}"
+                    loading="lazy"
+                    width="{{ section.settings.image_2.width }}"
+                    height="{{ section.settings.image_2.height }}"
+                  >
+                {% else %}
+                  {{ 'product-apparel-3' | placeholder_svg_tag: 'placeholder-svg' }}
+                {% endif %}
+              </div>
+              <div class="content_block">
+                <h4>{{ section.settings.head_title_2 }}</h4>
+                <p>{{ section.settings.sub_title_2 }}</p>
+                <a
+                  class="button collapsible-btn"
+                  style=" background:{{section.settings.grid_btn_background_2}};  color:{{section.settings.grid_btn_text_color_2}};"
+                  href="{{ section.settings.button_url_2 }}"
+                >
+                  {{- section.settings.button_name_2 -}}
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="grid__item">
+            <div class="dt-sc-faqs">
+              {% render 'section-heading', class: section.id %}
+              {% if section.blocks.size > 0 %}
+                <div class="dt-sc-accordion-container">
+                  {% for block in section.blocks %}
+                    {% if block.settings.title != blank %}
+                      <div class="dt-sc-accordion-btn {% if section.settings.layout == 'row' %} content-container color-{{ section.settings.container_color_scheme }} gradient{% endif %}{% if block.settings.icon == 'none' %}no-icon{% endif %}">
+                        {% render 'icon-accordion', icon: block.settings.icon %}
+                        <h3
+                          {% if forloop.first %}
+                            class="active"
+                          {% endif %}
+                        >
+                          {{ block.settings.title }}
+                        </h3>
+                        {% render 'right-tick' %}
+                      </div>
+                    {% endif %}
+                    {% if block.settings.desc != blank %}
+                      <div class="dt-sc-accordion-content {% if forloop.first %}open{% endif %}">
+                        <div class="dt-sc-accordion-content-inner">
+                          <p>{{ block.settings.desc }}</p>
+                        </div>
+                      </div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  $(document).on('click', '.dt-sc-accordion-btn', function () {
+                     if (!open_accordion) {
+                       open_accordion = true;
+                       var active_accordion = $(this).index('.dt-sc-accordion-btn'),
+                           active_accordion_height = $('.dt-sc-accordion-content-inner').eq(active_accordion).outerHeight();
+                       active_accordion_height = active_accordion_height;
+                       console.log(active_accordion_height);
+                       $('.dt-sc-accordion-btn h3').removeClass('active');
+                       $(this).find('h3').addClass('active');
+                       $('.dt-sc-accordion-content').stop().animate({
+                         height: 0
+                       }, transition);
+                       $('.dt-sc-accordion-content').eq(active_accordion).stop().animate({
+                         height: active_accordion_height
+                       }, transition);
+                       setTimeout(function () {
+                         open_accordion = false;
+                       }, transition);
+                     }
+                   });
+                   var transition = 500,
+                       open_accordion = false;
+</script>
+{% schema %}
+{
+  "name": "t:sections.collapsible-with-grid.name",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+      {
+      "type": "text",
+      "id": "title",
+      "default": "Collapsible Content",
+      "label": "t:sections.all.title.label"
+    },
+    {
+    "type": "image_picker",
+    "id": "image_bg",
+    "label": "t:sections.collapsible-with-grid.settings.image_bg.label"
+    },
+
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        {
+          "value": "h2",
+          "label": "t:sections.all.heading_size.options__1.label"
+        },
+        {
+          "value": "h1",
+          "label": "t:sections.all.heading_size.options__2.label"
+        },
+        {
+          "value": "h0",
+          "label": "t:sections.all.heading_size.options__3.label"
+        }
+      ],
+      "default": "h1",
+      "label": "t:sections.all.heading_size.label"
+    },
+    {
+      "type": "text",
+      "id": "sub_heading",
+      "label": "t:sections.all.sub_heading.label"
+    },
+     {
+      "type": "text",
+      "id": "description",
+      "label": "t:sections.all.description.label"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "default": "Button label",
+      "label": "t:sections.grid-banner.settings.button_label.label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.grid-banner.settings.button_link.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_style_secondary",
+      "default": false,
+      "label": "t:sections.all.button_style_secondary.label"
+      },
+    {
+      "type": "select",
+      "id": "column_alignment",
+      "label": "t:sections.collapsible-with-grid.settings.column_alignment.label",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:sections.collapsible-with-grid.settings.column_alignment.options__1.label"
+        },
+        {
+          "value": "center",
+          "label": "t:sections.collapsible-with-grid.settings.column_alignment.options__2.label"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.collapsible-with-grid.settings.layout.label",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:sections.collapsible-with-grid.settings.layout.options__1.label"
+        },
+        {
+          "value": "row",
+          "label": "t:sections.collapsible-with-grid.settings.layout.options__2.label"
+        },
+        {
+          "value": "section",
+          "label": "t:sections.collapsible-with-grid.settings.layout.options__3.label"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "options": [
+        {
+          "value": "accent-1",
+          "label": "t:sections.all.colors.accent_1.label"
+        },
+        {
+          "value": "accent-2",
+          "label": "t:sections.all.colors.accent_2.label"
+        },
+        {
+          "value": "background-1",
+          "label": "t:sections.all.colors.background_1.label"
+        },
+        {
+          "value": "background-2",
+          "label": "t:sections.all.colors.background_2.label"
+        },
+        {
+          "value": "inverse",
+          "label": "t:sections.all.colors.inverse.label"
+        }
+      ],
+      "default": "background-1",
+      "label": "t:sections.all.colors.label"
+    },
+    {
+      "type": "select",
+      "id": "container_color_scheme",
+      "options": [
+        {
+          "value": "accent-1",
+          "label": "t:sections.all.colors.accent_1.label"
+        },
+        {
+          "value": "accent-2",
+          "label": "t:sections.all.colors.accent_2.label"
+        },
+        {
+          "value": "background-1",
+          "label": "t:sections.all.colors.background_1.label"
+        },
+        {
+          "value": "background-2",
+          "label": "t:sections.all.colors.background_2.label"
+        },
+        {
+          "value": "inverse",
+          "label": "t:sections.all.colors.inverse.label"
+        }
+      ],
+      "default": "background-2",
+      "label": "t:sections.collapsible-with-grid.settings.container_color_scheme.label",
+      "info": "t:sections.collapsible-with-grid.settings.container_color_scheme.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first_collapsible_row",
+      "default": false,
+      "label": "t:sections.collapsible-with-grid.settings.open_first_collapsible_row.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.collapsible-with-grid.settings.header.content"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.collapsible-with-grid.settings.image.label"
+    },
+    {
+      "type": "text",
+      "id": "head_title",
+      "label": "t:sections.all.sub_heading.label"
+    },
+     {
+      "type": "text",
+      "id": "sub_title",
+      "label": "t:sections.all.description.label"
+    },
+    {
+      "type": "text",
+      "id": "button_name",
+      "default": "Button label",
+      "label": "t:sections.grid-banner.settings.button_label.label"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "t:sections.grid-banner.settings.button_link.label"
+    },
+    {
+      "type": "color",
+      "id": "grid_btn_background",
+      "default": "#121212",
+      "label": "t:settings_schema.colors.settings.grid_btn_background.label"
+      },
+      {
+      "type": "color",
+      "id": "grid_btn_text_color",
+      "default": "#ffffff",
+      "label": "t:settings_schema.colors.settings.grid_btn_text_color.label"
+      },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "t:sections.collapsible-with-grid.settings.image.label"
+    },
+   {
+      "type": "text",
+      "id": "head_title_1",
+      "label": "t:sections.all.sub_heading.label"
+    },
+     {
+      "type": "text",
+      "id": "sub_title_1",
+      "label": "t:sections.all.description.label"
+    },
+    {
+      "type": "text",
+      "id": "button_name_1",
+      "default": "Button label",
+      "label": "t:sections.grid-banner.settings.button_label.label"
+    },
+    {
+      "type": "url",
+      "id": "button_url_1",
+      "label": "t:sections.grid-banner.settings.button_link.label"
+    },
+    {
+      "type": "color",
+      "id": "grid_btn_background_1",
+      "default": "#121212",
+      "label": "t:settings_schema.colors.settings.grid_btn_background_1.label"
+      },
+      {
+      "type": "color",
+      "id": "grid_btn_text_color_1",
+      "default": "#ffffff",
+      "label": "t:settings_schema.colors.settings.grid_btn_text_color_1.label"
+      },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "t:sections.collapsible-with-grid.settings.image.label"
+    },
+   {
+      "type": "text",
+      "id": "head_title_2",
+      "label": "t:sections.all.sub_heading.label"
+    },
+     {
+      "type": "text",
+      "id": "sub_title_2",
+      "label": "t:sections.all.description.label"
+    },
+    {
+      "type": "text",
+      "id": "button_name_2",
+      "default": "Button label",
+      "label": "t:sections.grid-banner.settings.button_label.label"
+    },
+    {
+      "type": "url",
+      "id": "button_url_2",
+      "label": "t:sections.grid-banner.settings.button_link.label"
+    },
+    {
+      "type": "color",
+      "id": "grid_btn_background_2",
+      "default": "#121212",
+      "label": "t:settings_schema.colors.settings.grid_btn_background_2.label"
+      },
+      {
+      "type": "color",
+      "id": "grid_btn_text_color_2",
+      "default": "#ffffff",
+      "label": "t:settings_schema.colors.settings.grid_btn_text_color_2.label"
+      },
+
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "t:sections.collapsible-with-grid.settings.image_ratio.options__1.label"
+        },
+        {
+          "value": "small",
+          "label": "t:sections.collapsible-with-grid.settings.image_ratio.options__2.label"
+        },
+        {
+          "value": "large",
+          "label": "t:sections.collapsible-with-grid.settings.image_ratio.options__3.label"
+        }
+      ],
+      "default": "adapt",
+      "label": "t:sections.collapsible-with-grid.settings.image_ratio.label"
+    },
+    {
+      "type": "select",
+      "id": "desktop_layout",
+      "options": [
+        {
+          "value": "image_first",
+          "label": "t:sections.collapsible-with-grid.settings.desktop_layout.options__1.label"
+        },
+        {
+          "value": "image_second",
+          "label": "t:sections.collapsible-with-grid.settings.desktop_layout.options__2.label"
+        }
+      ],
+      "default": "image_second",
+      "label": "t:sections.collapsible-with-grid.settings.desktop_layout.label",
+      "info": "t:sections.collapsible-with-grid.settings.desktop_layout.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 80
+    },
+    {
+    "type": "text",
+    "id": "custom_class_name",
+    "label": "t:sections.all.custom_class_name.label"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collapsible_row",
+      "name": "t:sections.collapsible-with-grid.blocks.collapsible_row.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__1.label"
+            },
+            {
+              "value": "apple",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__2.label"
+            },
+            {
+              "value": "banana",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__3.label"
+            },
+            {
+              "value": "bottle",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__4.label"
+            },
+            {
+              "value": "box",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__5.label"
+            },
+            {
+              "value": "carrot",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__6.label"
+            },
+            {
+              "value": "chat_bubble",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__7.label"
+            },
+            {
+              "value": "check_mark",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__8.label"
+            },
+            {
+              "value": "clipboard",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__9.label"
+            },
+            {
+              "value": "dairy",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__10.label"
+            },
+            {
+              "value": "dairy_free",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__11.label"
+            },
+            {
+              "value": "dryer",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__12.label"
+            },
+            {
+              "value": "eye",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__13.label"
+            },
+            {
+              "value": "fire",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__14.label"
+            },
+            {
+              "value": "gluten_free",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__15.label"
+            },
+            {
+              "value": "heart",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__16.label"
+            },
+            {
+              "value": "iron",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__17.label"
+            },
+            {
+              "value": "leaf",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__18.label"
+            },
+            {
+              "value": "leather",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__19.label"
+            },
+            {
+              "value": "lightning_bolt",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__20.label"
+            },
+            {
+              "value": "lipstick",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__21.label"
+            },
+            {
+              "value": "lock",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__22.label"
+            },
+            {
+              "value": "map_pin",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__23.label"
+            },
+            {
+              "value": "nut_free",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__24.label"
+            },
+            {
+              "value": "pants",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__25.label"
+            },
+            {
+              "value": "paw_print",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__26.label"
+            },
+            {
+              "value": "pepper",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__27.label"
+            },
+            {
+              "value": "perfume",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__28.label"
+            },
+            {
+              "value": "plane",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__29.label"
+            },
+            {
+              "value": "plant",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__30.label"
+            },
+            {
+              "value": "price_tag",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__31.label"
+            },
+            {
+              "value": "question_mark",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__32.label"
+            },
+            {
+              "value": "recycle",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__33.label"
+            },
+            {
+              "value": "return",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__34.label"
+            },
+            {
+              "value": "ruler",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__35.label"
+            },
+            {
+              "value": "serving_dish",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__36.label"
+            },
+            {
+              "value": "shirt",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__37.label"
+            },
+            {
+              "value": "shoe",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__38.label"
+            },
+            {
+              "value": "silhouette",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__39.label"
+            },
+            {
+              "value": "snowflake",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__40.label"
+            },
+            {
+              "value": "star",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__41.label"
+            },
+            {
+              "value": "stopwatch",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__42.label"
+            },
+            {
+              "value": "truck",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__43.label"
+            },
+            {
+              "value": "washing",
+              "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.options__44.label"
+            }
+          ],
+          "default": "check_mark",
+          "label": "t:sections.collapsible-with-grid.blocks.collapsible_row.settings.icon.label"
+        },
+        {
+        "type": "text",
+        "id": "title",
+        "label": "Heading",
+        "default": "Heading"
+        },
+        {
+        "type": "text",
+        "id": "desc",
+        "label": "Description",
+        "default": "Lorem ipsum dolor sit amet"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "collapsible with grid",
+      "blocks": [
+
+      ]
+    }
+  ]
+}
+{% endschema %}

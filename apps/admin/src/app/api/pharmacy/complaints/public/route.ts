@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+};
+
+export async function OPTIONS() {
+  return new NextResponse(null, { status: 204, headers: corsHeaders });
+}
+
 /**
  * Vista pública anonimizada del Libro de Reclamos (RM 2271, pág. 7 y 12).
  * Permite búsqueda por texto y filtro por categoría sin exponer PII del reclamante.
@@ -27,9 +36,9 @@ export async function GET(request: NextRequest) {
   if (error) {
     return NextResponse.json(
       { error: 'No fue posible consultar los reclamos públicos.', details: error.message },
-      { status: 500 }
+      { status: 500, headers: corsHeaders }
     );
   }
 
-  return NextResponse.json({ complaints: data || [] });
+  return NextResponse.json({ complaints: data || [] }, { headers: corsHeaders });
 }

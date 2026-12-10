@@ -1,0 +1,154 @@
+.grid-banner .grid-banner-section.two-column{ display: grid; grid-template-columns: repeat(2,1fr);}
+.grid-banner .grid-banner-section.three-column{ display: grid;  grid-template-columns: repeat(3,1fr);}
+.grid-banner .grid-banner-section.four-column{ display: grid; grid-template-columns: repeat(4,1fr);}
+.grid-banner .grid-banner-section.five-column{ display: grid; grid-template-columns: repeat(5,1fr);}
+.grid-banner .grid-banner-section.six-column{ display: grid; grid-template-columns: repeat(6,1fr);}
+/* .grid-banner .grid-banner-section{ column-gap: var(--grid-desktop-horizontal-spacing); row-gap: var(--grid-desktop-vertical-spacing);} */
+@media screen and (max-width: 1199px) and (min-width: 751px) {
+.grid-banner .grid-banner-section.four-column{ display: grid; grid-template-columns: repeat(2,1fr);}
+.grid-banner .grid-banner-section.five-column{ display: grid; grid-template-columns: repeat(3,1fr);}
+.grid-banner .grid-banner-section.six-column{ display: grid; grid-template-columns: repeat(3,1fr);}
+/* .grid-banner .grid-banner-section { column-gap: var(--grid-mobile-horizontal-spacing); row-gap: var(--grid-mobile-vertical-spacing);}   */
+}
+ @media screen and (max-width: 750px) {
+ .grid-banner .grid-banner-section.two-column{ display: grid; grid-template-columns: repeat(1,1fr);}
+.grid-banner .grid-banner-section.three-column{ display: grid;  grid-template-columns: repeat(1,1fr);}
+.grid-banner .grid-banner-section.four-column{ display: grid; grid-template-columns: repeat(1,1fr);}
+.grid-banner .grid-banner-section.five-column{ display: grid; grid-template-columns: repeat(1,1fr);}
+.grid-banner .grid-banner-section.six-column{ display: grid; grid-template-columns: repeat(1,1fr);}
+/* .grid-banner .grid-banner-section { column-gap: var(--grid-mobile-horizontal-spacing); row-gap: var(--grid-mobile-vertical-spacing);} */
+ }
+.grid-banner .title-wrapper-with-link.content-align--left{align-items: flex-start;}
+.grid-banner .title-wrapper-with-link.content-align--center{align-items: center;}
+.grid-banner .grid-banner-section .grid-banner-wrapper .grid-banner-block-image img.grid-banner-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.grid-banner-inner.banner--content-align-center {
+    align-items: center !important;
+    text-align: center;
+}
+.grid-banner-inner.banner--content-align-right {
+    align-items: flex-end !important;
+    text-align: right;
+}
+.grid-banner-inner.banner--content-align-left {
+    align-items: flex-start !important;
+    text-align: left;
+}
+
+.grid-banner .grid-banner-section:not(.background-none) .grid-banner-wrapper {
+  background: rgb(var(--color-background));
+}
+.grid-banner-block-image {
+    display: flex;
+    width:100%;
+}
+
+.grid-banner  .grid-banner-section.grid.background-primary .grid-banner-content,
+.grid-banner  .grid-banner-section.list.background-primary .grid-banner-content{
+    background: rgb(var(--color-overlay));
+}
+
+.grid-banner-block-image img{width:100%;}
+.grid-banner-inner h4.main-title{margin:0;}
+.grid-banner-section .dt-sc-grid-banner-section.background-primary .grid-banner-wrapper {
+  background: rgb(var(--color-background)) linear-gradient(rgba(var(--color-foreground), 0.04), rgba(var(--color-foreground), 0.04));
+}
+.grid-banner-section .grid-banner-wrapper .grid-banner-content .grid-banner-inner h4.main-title a{color:var(--color-foreground);}
+.grid-banner-section .grid-banner-wrapper .grid-banner-content  .grid-banner-inner {  padding: 20px;}
+.grid-banner-section .grid-banner-wrapper .grid-banner-content .grid-banner-inner > *:not(:last-child){margin-bottom:10px;}
+.grid-banner-section .grid-banner-wrapper .grid-banner-content .grid-banner-inner > *{margin-top:0;margin-bottom: 0;}
+
+/*Overlay style*/
+.grid-banner-section.overlay .grid-banner-wrapper{  position: relative;}
+.team-section-slider.overlay .swiper-slide{ position: relative;}
+.grid-banner-section.overlay .grid-banner-wrapper .grid-banner-block-image, .team-section-slider.overlay .swiper-slide .grid-banner-block-image {width:100%; height:100%; }
+.grid-banner-section.overlay .grid-banner-wrapper .grid-banner-content{
+    position: absolute;
+    top: 50%;
+    margin: auto;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%; }
+
+.team-section-slider.overlay .swiper-slide .grid-banner-content{
+   position: absolute;
+    top: 50%;
+    margin: auto;
+    left: 50%;
+   transform: translate(-50%, -50%);
+   width: 100%;
+    height: 100%;
+   background: rgba(var(--color-foreground), 0.4);
+}
+.team-section-slider.overlay .swiper-slide .grid-banner-content .banner--content-align-right{
+  width: 90% !important;
+}
+.team-section-slider.overlay .swiper-slide .grid-banner-content .banner--content-align-center{
+  width: 90% !important;
+}
+.team-section-slider .swiper-slide .grid-banner-content .main-title a{
+     color: var(--gradient-base-background-2) !important;
+}
+.team-section-slider.overlay .swiper-slide .grid-banner-content .main-title a{
+   color: var(--gradient-base-background-1) !important;
+}
+.team-section-slider.overlay .swiper-slide .grid-banner-content .description, .team-section-slider.overlay .swiper-slide .grid-banner-content .sub-title{
+      color: var(--gradient-base-background-1);
+  
+}
+.team-section-slider .swiper-slide .grid-banner-content .description{
+      margin: 7px 0px;
+}
+.team-section-slider .swiper-slide .grid-banner-content .sub-title{
+      margin: 5px 0px;
+      color: var(--color-icon);
+}
+.grid-banner-section.overlay .grid-banner-wrapper .grid-banner-content .grid-banner-inner, .team-section-slider.overlay .swiper-slide .grid-banner-content .grid-banner-inner {    width: 100%;  height: 100%;  display: flex;  flex-direction: column;  align-items: center;  justify-content: center; padding: 2rem;}
+
+
+/*List style*/
+.team-section-slider.list .swiper-slide, .grid-banner-section.list .grid-banner-wrapper { display: flex; height: auto;justify-content:space-between;}
+.team-section-slider.list .swiper-slide .grid-banner-block-image, .grid-banner-section.list .grid-banner-wrapper .grid-banner-block-image { width: 50%;}
+.team-section-slider.list .swiper-slide .grid-banner-content, .grid-banner-section.list .grid-banner-wrapper .grid-banner-content {  width: 50%;      display: flex; align-items: center; justify-content: center;}
+.grid-banner-section .grid-banner-wrapper .sub-main-heading{position:absolute;z-index:1;}
+.grid-banner-section .grid-banner-wrapper{position:relative;overflow:hidden;}
+
+/*overlay-custom*/
+.grid-banner .grid-banner-section.overlay .grid-banner-wrapper .grid-banner-inner :is(.main-title,.description,.sub-title) { color: var(--gradient-base-background-2);}
+.grid-banner .grid-banner-section.overlay .grid-banner-wrapper:nth-child(2) .grid-banner-inner :is(.main-title,.description,.sub-title) { color: var(--gradient-base-background-1);}
+.grid-banner .grid-banner-section.overlay .grid-banner-inner h4.main-title, .team-section-slider.overlay .swiper-slide .grid-banner-content h4.main-title{font-size: 3.4rem;line-height: normal;font-weight: 700;}
+.grid-banner .grid-banner-section.overlay .grid-banner-inner p.description{font-size: 2.4rem; line-height: normal; font-weight: 300; font-family: var(--font-body-family);margin-bottom: 2rem;}
+.grid-banner .grid-banner-section.overlay .grid-banner-inner h5.sub-title { font-size: 1.8rem; font-weight: 400; line-height: normal;    margin-bottom: 0;}
+.grid-banner-section.overlay .grid-banner-wrapper .grid-banner-content .grid-banner-inner.banner--content-align-right { padding: 3rem 3rem 3rem 3rem; justify-content: flex-start;}
+
+.grid-banner.home-grid-2 .grid-banner-section.overlay .grid-banner-wrapper:nth-child(2) .grid-banner-content .grid-banner-inner.banner--content-align-right{justify-content: flex-end;}
+.grid-banner.home-grid-2 .grid-banner-section.overlay .grid-banner-wrapper:nth-child(2) .grid-banner-content .grid-banner-inner p.description{font-size: 1.8rem;}
+.grid-banner.home-grid-2 .grid-banner-section.overlay .grid-banner-wrapper:nth-child(2) .grid-banner-content .grid-banner-inner p.description>span{font-size: 2.2rem;font-weight: 700;}
+
+@media screen and (min-width: 1540px) {
+  .grid-banner .grid-banner-section.overlay .grid-banner-inner h4.main-title, .team-section-slider.overlay .swiper-slide .grid-banner-content h4.main-title{font-size: 4.4rem;}
+  .grid-banner .grid-banner-section.overlay .grid-banner-inner p.description{font-size: 3.4rem;}
+  .grid-banner .grid-banner-section.overlay .grid-banner-inner h5.sub-title {font-size: 2rem;}
+  .grid-banner-section.overlay .grid-banner-wrapper .grid-banner-content .grid-banner-inner.banner--content-align-right{adding: 5rem 5rem 3rem 2rem; justify-content: flex-start;}
+  
+  .grid-banner.home-grid-2 .grid-banner-section.overlay .grid-banner-wrapper:nth-child(2) .grid-banner-content .grid-banner-inner p.description{font-size: 2rem;}
+  .grid-banner.home-grid-2 .grid-banner-section.overlay .grid-banner-wrapper:nth-child(2) .grid-banner-content .grid-banner-inner p.description>span{font-size: 2.9rem;font-weight: 800;}
+}
+@media screen and (max-width: 1439px) {
+  .grid-banner .grid-banner-section.overlay .grid-banner-wrapper .grid-banner-inner :is(.main-title,.description,.sub-title) { color: var(--gradient-base-background-1);}
+}
+@media screen and (max-width: 1199px) {
+  .grid-banner-section.overlay .grid-banner-wrapper .grid-banner-content .grid-banner-inner.banner--content-align-right { padding: 2rem; justify-content: center; align-items: center!important; text-align: center;}
+  .grid-banner.home-grid-2 .grid-banner-section.overlay .grid-banner-wrapper:nth-child(2) .grid-banner-content .grid-banner-inner.banner--content-align-right{justify-content: center;}
+  .grid-banner .grid-banner-section.overlay .grid-banner-wrapper:nth-child(2) .grid-banner-inner :is(.main-title,.description,.sub-title){color: var(--gradient-base-background-1);}
+}
+@media screen and (max-width: 989px) {
+  .grid-banner .grid-banner-section.three-column{grid-template-columns: repeat(1,1fr);}
+}
+@media screen and (max-width: 749px) {
+  .grid-banner .grid-banner-section.overlay .grid-banner-inner h4.main-title{font-size: 2.8rem;}
+}
