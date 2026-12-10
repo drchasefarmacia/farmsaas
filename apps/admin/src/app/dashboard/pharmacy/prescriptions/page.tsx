@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
-import { Stethoscope, ShieldAlert, CheckCircle2, Clock, XCircle } from 'lucide-react';
+import { Stethoscope, ShieldAlert } from 'lucide-react';
+import { QfReviewList } from './qf-review-list';
 
 export const revalidate = 0;
 
@@ -11,11 +12,19 @@ export default async function PrescriptionsReviewPage() {
     .order('created_at', { ascending: false })
     .limit(50);
 
-  const list = reviews || [];
-  const pending = list.filter((r: any) => r.qf_status === 'PENDIENTE').length;
-  const approved = list.filter((r: any) => r.qf_status === 'APROBADA').length;
-  const criterioQf = list.filter((r: any) => r.qf_status === 'APROBADA_CRITERIO_QF').length;
-  const rejected = list.filter((r: any) => r.qf_status === 'RECHAZADA').length;
+  const list = (reviews || []) as any[];
+  const pending = list.filter((r) => r.qf_status === 'PENDIENTE').length;
+  const approved = list.filter((r) => r.qf_status === 'APROBADA').length;
+  const criterioQf = list.filter((r) => r.qf_status === 'APROBADA_CRITERIO_QF').length;
+  const rejected = list.filter((r) => r.qf_status === 'RECHAZADA').length;
+
+  // Contar cuántas veces cada RUT ha sido aprobado bajo Criterio Q.F. (control anual RM 2271)
+  const criterioCountByRut: Record<string, number> = {};
+  for (const r of list) {
+    if (r.qf_status === 'APROBADA_CRITERIO_QF') {
+      criterioCountByRut[r.buyer_rut] = (criterioCountByRut[r.buyer_rut] || 0) + 1;
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -63,47 +72,7 @@ export default async function PrescriptionsReviewPage() {
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
-            {list.map((r: any) => (
-              <div key={r.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-slate-800">RUT: {r.buyer_rut}</span>
-                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                      {r.pharmacy_branches?.name || 'Sucursal'}
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700">
-                      {r.prescription_format}
-                    </span>
-                  </div>
-                  {r.qf_notes && <p className="text-slate-500">{r.qf_notes}</p>}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {r.qf_status === 'APROBADA' && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> APROBADA
-                    </span>
-                  )}
-                  {r.qf_status === 'PENDIENTE' && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-semibold">
-                      <Clock className="w-3.5 h-3.5" /> PENDIENTE
-                    </span>
-                  )}
-                  {r.qf_status === 'RECHAZADA' && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-semibold">
-                      <XCircle className="w-3.5 h-3.5" /> RECHAZADA
-                    </span>
-                  )}
-                  {r.qf_status === 'APROBADA_CRITERIO_QF' && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold">
-                      CRITERIO Q.F.
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+          <QfReviewList reviews={list} criterioCountByRut={criterioCountByRut} />
         )}
       </div>
     </div>

@@ -520,6 +520,7 @@ price_class: 'price--large'
 {{ form | payment_terms }}
 {%- endform -%}
 </div>
+{%- render 'isp-product-meta', product: product -%}
 {%- when 'custom_liquid' -%}
 {{ block.settings.custom_liquid }}
 {%- when 'vendor' -%}
@@ -1031,7 +1032,14 @@ price_class: 'price--large'
                     if block.settings.show_gift_card_recipient and product.gift_card?
                       assign gift_card_recipient_feature_active = true
                     endif
-              %}       
+                    assign isp_condicion = product.metafields.custom.condicion_venta.value | default: 'venta_directa'
+                    assign isp_estado = product.metafields.custom.estado_isp.value | default: 'AVAILABLE'
+                    assign isp_allow_direct_checkout = true
+                    if isp_condicion != 'venta_directa' or isp_estado != 'AVAILABLE'
+                      assign isp_allow_direct_checkout = false
+                    endif
+              %}
+                      {%- if isp_allow_direct_checkout -%}
                       <product-form class="product-form" data-hide-errors="{{ gift_card_recipient_feature_active }}">
                         <div class="product-form__error-message-wrapper" role="alert" hidden>
                           <svg
@@ -1132,6 +1140,17 @@ price_class: 'price--large'
                           </div>
                         {%- endform -%}
                       </product-form>
+                      {%- else -%}
+                        <div style="padding:12px 14px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;font-size:13px;color:#334155;">
+                          {%- if isp_condicion == 'receta_cheque' or isp_estado == 'SOLO_VENTA_LOCAL' -%}
+                            <strong>Compra directa deshabilitada:</strong> Producto disponible únicamente en venta presencial en sucursal autorizada.
+                          {%- elsif isp_estado == 'AGOTADO' or isp_estado == 'NO_DISPONIBLE' -%}
+                            <strong>Producto sin disponibilidad online:</strong> Revisa la información sanitaria o alternativas bioequivalentes.
+                          {%- else -%}
+                            <strong>Compra directa bloqueada hasta visación QF:</strong> Envía tu receta médica en el formulario inferior para recibir tu link de pago tras la aprobación del Químico Farmacéutico.
+                          {%- endif -%}
+                        </div>
+                      {%- endif -%}
 
                  
 {{ 'component-pickup-availability.css' | asset_url | stylesheet_tag }}
