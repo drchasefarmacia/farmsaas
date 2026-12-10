@@ -1,13 +1,12 @@
 {
-  "name": "farmacia-isp",
+  "name": "farmacia-isp-saas",
   "private": true,
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
     "dev": "pnpm --filter admin dev",
-    "dev:storefront": "pnpm --filter storefront dev",
-    "build": "pnpm --filter admin build && pnpm --filter storefront build",
-    "build:admin": "pnpm --filter admin build",
-    "build:storefront": "pnpm --filter storefront build"
+    "build": "pnpm --filter admin build && pnpm --filter widget build",
+    "widget:dev": "pnpm --filter widget dev",
+    "widget:build": "pnpm --filter widget build"
   },
   "devDependencies": {
     "typescript": "^5.4.0",
