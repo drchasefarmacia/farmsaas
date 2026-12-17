@@ -117,7 +117,8 @@
     "isp_prescription_form": {
       "type": "isp-prescription-form",
       "settings": {
-        "heading": "Solicitud de Medicamento con Receta Médica"
+        "heading": "Solicitud de Medicamento con Receta Médica",
+        "saas_api_url": "https://farmsaas-delta.vercel.app"
       }
     },
     "product-recommendations": {
@@ -151,6 +152,7 @@
       "settings": {
         "toxicology_phone": "+56 2 2635 3800",
         "whatsapp_number": "+56 9 0000 0000",
+        "complaints_url": "/pages/libro-de-reclamos",
         "branches_resolutions": "Chillán Centro (Constitución 810): Resolución ISP en trámite\nChillán · Alonso de Ercilla (Alonso de Ercilla 4980): Resolución ISP en trámite\nConcepción (Av. Ramón Carrasco 684): Resolución ISP en trámite",
         "coverage_text": "Retiro en sucursal autorizada (Chillán y Concepción) y despacho en comunas habilitadas."
       }

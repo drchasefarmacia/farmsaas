@@ -1,0 +1,53 @@
+{
+  "sections": {
+    "isp_points_checker": {
+      "type": "isp-points-checker",
+      "settings": {
+        "heading": "Consulta tus Puntos",
+        "saas_api_url": "https://farmsaas-delta.vercel.app"
+      }
+    },
+    "dr_chase_branches": {
+      "type": "dr-chase-branches",
+      "blocks": {
+        "b1": {
+          "type": "branch",
+          "settings": {
+            "name": "Chillán Centro",
+            "address": "Constitución 810",
+            "city_region": "Chillán · Región de Ñuble",
+            "map_url": "https://maps.google.com/?q=Constitucion+810,+Chillan,+Chile"
+          }
+        },
+        "b2": {
+          "type": "branch",
+          "settings": {
+            "name": "Chillán · Alonso de Ercilla",
+            "address": "Alonso de Ercilla 4980",
+            "city_region": "Chillán · Región de Ñuble",
+            "map_url": "https://maps.google.com/?q=Alonso+de+Ercilla+4980,+Chillan,+Chile"
+          }
+        },
+        "b3": {
+          "type": "branch",
+          "settings": {
+            "name": "Concepción",
+            "address": "Av. Ramón Carrasco 684",
+            "city_region": "Concepción · Región del Biobío",
+            "map_url": "https://maps.google.com/?q=Av+Ramon+Carrasco+684,+Concepcion,+Chile"
+          }
+        }
+      },
+      "block_order": ["b1", "b2", "b3"],
+      "settings": {
+        "heading": "Cada vez más cerca de ti.",
+        "subheading": "Encuentra nuestras 3 sucursales autorizadas en Chillán y Concepción.",
+        "show_availability_note": true
+      }
+    }
+  },
+  "order": [
+    "isp_points_checker",
+    "dr_chase_branches"
+  ]
+}
