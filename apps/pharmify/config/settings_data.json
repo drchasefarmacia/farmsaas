@@ -1,1 +1,907 @@
-{"current":{"colors_solid_button_labels":"#023e8a","colors_accent_1":"#000000","gradient_accent_1":"","colors_accent_2":"#41cdcf","gradient_accent_2":"","colors_accent_3":"#f8f8f8","colors_text":"#3a3a3a","colors_outline_button_labels":"#ffffff","colors_background_1":"#ffffff","gradient_background_1":"","colors_background_2":"#023e8a","gradient_background_2":"","colors_background_3":"#eff7fb","overlay_color":"#f8f8f8","preloader_enable":true,"preloader":"shopify:\/\/shop_images\/Pulse-1s-200px.gif","type_header_font":"archivo_narrow_n6","heading_scale":100,"custom_font_script_1":"@import url('https:\/\/fonts.googleapis.com\/css2?family=Outfit:wght@100;200;300;400;500;600;700;800;900&display=swap');","custom_font_family_1":"'Outfit', sans-serif;","type_body_font":"twentieth_century_n4","body_scale":100,"custom_font_script_2":"@import url('https:\/\/fonts.googleapis.com\/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');","custom_font_family_2":"'Poppins', sans-serif;","type_additional_font":"nunito_n4","custom_font_script_3":"@import url('https:\/\/fonts.googleapis.com\/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap');","custom_font_family_3":"'Readex Pro', sans-serif;","display_color_variant":true,"display_item_size":true,"enable_timer":true,"enable_wishlist":true,"enable_compare":true,"enable_quickview":false,"enable_quickadd":true,"enable_scroll_to_top":true,"offer_price_enable":false,"page_width":1720,"page_full_width_spacing":4,"spacing_sections":0,"spacing_grid_horizontal":30,"spacing_grid_vertical":30,"sidebar_width":300,"buttons_border_thickness":0,"buttons_border_opacity":100,"buttons_radius":0,"buttons_shadow_opacity":0,"buttons_shadow_horizontal_offset":0,"buttons_shadow_vertical_offset":0,"buttons_shadow_blur":0,"variant_pills_border_thickness":0,"variant_pills_border_opacity":55,"variant_pills_radius":0,"variant_pills_shadow_opacity":0,"variant_pills_shadow_horizontal_offset":0,"variant_pills_shadow_vertical_offset":4,"variant_pills_shadow_blur":5,"inputs_border_thickness":1,"inputs_border_opacity":20,"inputs_radius":0,"inputs_shadow_opacity":0,"inputs_shadow_horizontal_offset":0,"inputs_shadow_vertical_offset":0,"inputs_shadow_blur":0,"card_style":"button_width_icons","card_image_padding":0,"card_text_alignment":"left","card_color_scheme":"background-1","card_border_thickness":0,"card_border_opacity":0,"card_corner_radius":0,"card_shadow_opacity":0,"card_shadow_horizontal_offset":0,"card_shadow_vertical_offset":0,"card_shadow_blur":30,"text_boxes_border_thickness":0,"text_boxes_border_opacity":10,"text_boxes_radius":0,"text_boxes_shadow_opacity":0,"text_boxes_shadow_horizontal_offset":0,"text_boxes_shadow_vertical_offset":0,"text_boxes_shadow_blur":5,"media_border_thickness":0,"media_border_opacity":0,"media_radius":0,"media_shadow_opacity":0,"media_shadow_horizontal_offset":0,"media_shadow_vertical_offset":0,"media_shadow_blur":0,"popup_border_thickness":0,"popup_border_opacity":40,"popup_corner_radius":0,"popup_shadow_opacity":20,"popup_shadow_horizontal_offset":0,"popup_shadow_vertical_offset":4,"popup_shadow_blur":15,"drawer_border_thickness":1,"drawer_border_opacity":45,"drawer_shadow_opacity":0,"drawer_shadow_horizontal_offset":0,"drawer_shadow_vertical_offset":4,"drawer_shadow_blur":0,"badge_position":"top-left","sale_badge_color_scheme":"background-2","sold_out_badge_color_scheme":"background-1","use_breadcrumb_title":true,"breadcrumb_image":"shopify:\/\/shop_images\/AdobeStock_116887740.jpg","breadcrumb_style":"center","image_overlay_opacity":0,"breadcrumb_padding_top":150,"breadcrumb_padding_bottom":150,"breadcrumb_margin_bottom":0,"social_twitter_link":"#","social_facebook_link":"#","social_pinterest_link":"","social_instagram_link":"#","social_tiktok_link":"","social_tumblr_link":"","social_snapchat_link":"","social_youtube_link":"#","social_vimeo_link":"","predictive_search_enabled":true,"predictive_search_show_vendor":false,"predictive_search_show_price":true,"favicon":"shopify:\/\/shop_images\/fav-icon.png","currency_code_enabled":true,"cart_type":"drawer","show_cart_note":true,"show_gift_wrap":true,"show_shipping_info":true,"cart_drawer_collection":"collection-1","footer_type":"style4","show_discount_option":true,"gradient_button_1":"radial-gradient(rgba(255, 154, 98, 1), rgba(255, 184, 106, 1) 79.186%, rgba(255, 204, 75, 1) 100%)","gradient_button_hover":"linear-gradient(46deg, rgba(236, 109, 109, 1) 13%, rgba(170, 248, 219, 1) 86%)","search_tags":"featured, trendy, sale, new","search_collection":"equipment","swiper_enable":true,"centered_slide":false,"swiper_pagination":false,"swiper_navigation":false,"show_secondary_image":true,"show_new_tag":true,"show_rating":true,"badge_corner_radius":40,"accent_icons":"accent-1","show_vendor":true,"timer_heading":"Daily Deals Of The Day","checkout_logo_image":"shopify:\/\/shop_images\/Group_134466.png","checkout_logo_position":"center","checkout_body_background_color":"#eff7fb","checkout_sidebar_background_color":"#ffffff","checkout_accent_color":"#000000","checkout_button_color":"#023e8a","button_style":"button","enable_cart_icon":false,"enable_search":false,"enable_stock_status_bar":false,"sections":{"announcement-bar":{"type":"announcement-bar","blocks":{"announcement-bar-0":{"type":"announcement","settings":{"text":"Free Shipping on Orders over $140","link":""}},"26a5b632-ccfe-4348-b599-1e87c2b86bce":{"type":"announcement","settings":{"text":"40% OFF Store Wide Use Code : BOOM","link":""}},"6785f306-a6b1-4f8d-abdc-7f21d70a632f":{"type":"announcement","settings":{"text":"One Day Delivery Available in US","link":""}}},"block_order":["announcement-bar-0","26a5b632-ccfe-4348-b599-1e87c2b86bce","6785f306-a6b1-4f8d-abdc-7f21d70a632f"],"settings":{"color_scheme":"background-1","disable_announcement_bar":false,"disable_announcement_bar_mobile":false}},"header":{"type":"header","blocks":{"689f2b77-ea8d-4720-be35-516d4ab2a1f4":{"type":"tab","settings":{"mega_1":"shop","row_reverse":false,"enable_custom_width":false,"custom_megamenu_width":75,"tab-menu":"vertical","tab1_heading":"Health Care","tab1":"health-care","tab1_columns":"four-column","row_reverse_tab1":false,"tab2_heading":"Diabetic Care","tab2":"health-care","tab2_columns":"four-column","row_reverse_tab2":false,"tab3_heading":"Fitness Supplements","tab3":"health-care","tab3_columns":"four-column","row_reverse_tab3":false,"tab4_heading":"Skin Care","tab4":"health-care","tab4_columns":"four-column","row_reverse_tab4":false,"tab5_heading":"Ayurvedic Care","tab5":"health-care","tab5_columns":"five-column","row_reverse_tab5":false,"tab5_image":"shopify:\/\/shop_images\/pharmify.jpg"}}},"block_order":["689f2b77-ea8d-4720-be35-516d4ab2a1f4"],"settings":{"page_full_width":false,"page_full_width_spacing":false,"color_scheme":"background-1","logo":"shopify:\/\/shop_images\/Group_134466.png","logo_width":190,"logo_position":"middle","menu_alignment":"left","menu":"main-menu","show_secondary_menu":false,"secondary_menu":"category","mobile_screen_width":"1280","show_line_separator":false,"enable_sticky_header":true,"enable_transparent_header":true,"enable_country_selector":true,"enable_language_selector":true,"search_style":"search_box","show_header_wishlist":true,"show_header_compare":true,"show_account":true,"show_header_cart":true,"header_icon_type":"icon","show_category_menu":false,"category_heading":"All categories","category_menu":"","margin_bottom":0,"enable_sale":false,"sale_txt":"Sale","sale_tags":"product","enable_new":false,"new_txt":"New","new_tags":"blog","enable_hot":false,"hot_txt":"Hot","hot_tags":"","dropdown_style":"container_width_dropdown"}},"footer":{"type":"footer","blocks":{"3408e200-d33a-433c-bdd0-1d9c73fff07e":{"type":"link_list","settings":{"heading":"INFORMATION","menu":"","alignment":"","list_style":"vertical"}},"8c88a831-9d3f-4039-9e74-6f7b20caa8ff":{"type":"link_list","settings":{"heading":"CATEGOIRES","menu":"footer","alignment":"","list_style":"vertical"}},"c74e60da-4417-4dfc-a562-f773ffc44358":{"type":"link_list","settings":{"heading":"SERVICES","menu":"","alignment":"","list_style":"vertical"}},"09ace26c-9d2d-4858-92da-e8b4cee95848":{"type":"newsletter","settings":{"heading":"JOIN US","newsletter_subtext":"<p>New subscribers receive 10% off their first purchase<\/p>","alignment":"left","enable_input_field":true,"button_style":"icon"}}},"block_order":["3408e200-d33a-433c-bdd0-1d9c73fff07e","8c88a831-9d3f-4039-9e74-6f7b20caa8ff","c74e60da-4417-4dfc-a562-f773ffc44358","09ace26c-9d2d-4858-92da-e8b4cee95848"],"settings":{"page_full_width":true,"page_full_width_spacing":false,"color_scheme":"background-1","show_social":true,"copyright_content":"<p>All Right Reserved © 2023 Designthemes<\/p>","payment_enable":true,"footer_default":false,"border_right":true,"margin_top":0,"padding_top":36,"padding_bottom":40}},"main-password-header":{"type":"main-password-header","settings":{"logo":"shopify:\/\/shop_images\/Group_134466.png","logo_max_width":200,"color_scheme":"background-1"}},"main-password-footer":{"type":"main-password-footer","settings":{"color_scheme":"background-1"}},"suggested-products":{"type":"suggested-products","blocks":{"a4ab6c6f-a1de-4166-8ecc-4cb9642b61db":{"type":"image","settings":{"product":"healthy-care-tablets-1","from":"","time":"9 Minutes ago"}},"1af91c39-c0a1-43f1-bec9-efb91982e75e":{"type":"image","settings":{"product":"cbd-oil-1500-mg-spectrum-1","from":"","time":"49 Minutes ago"}}},"block_order":["a4ab6c6f-a1de-4166-8ecc-4cb9642b61db","1af91c39-c0a1-43f1-bec9-efb91982e75e"],"settings":{"display_recent_purchase":false,"placement":"left","text":"Someone purchased"}},"cookie-banner":{"type":"cookie-banner","settings":{"show_gdpr":false,"style":"right","color_scheme":"background-1","text":"Please click Accept Cookies to continue to use the site.","accept":"Accept","decline":"Decline","button_padding":"10px 20px 10px 20px"}},"newsletter-modal":{"type":"newsletter-modal","blocks":{"ad2319a5-3b0a-4abe-8f83-a627ca9b3c2c":{"type":"heading","settings":{"heading":"News Letter"}},"03297923-22c8-4e4e-bcf4-b26fb6693c69":{"type":"paragraph","settings":{"paragraph":"<p>Subscribe to our newsletter and get exclusive offer and latest updates<\/p>"}},"8b169acd-6538-4ffb-8180-993928abf105":{"type":"email_form","settings":{}}},"block_order":["ad2319a5-3b0a-4abe-8f83-a627ca9b3c2c","03297923-22c8-4e4e-bcf4-b26fb6693c69","8b169acd-6538-4ffb-8180-993928abf105"],"settings":{"color_scheme":"accent-2","modal_bg_opacity":"0.8","enable_newsletter_modal":false,"cookie_expires":1,"cookie_modal_delay":"5000","block_text_align":"text-start","modal_bg_image":"shopify:\/\/shop_images\/mobile-slider-2.jpg","enable_social_icon":false}},"top-bar":{"type":"top-bar","blocks":{"57066741-17b7-4002-a51d-6c5a1c480ed7":{"type":"announcement","settings":{"text":"Welcome to our store","link":""}}},"block_order":["57066741-17b7-4002-a51d-6c5a1c480ed7"],"settings":{"disable_announcement_bar":true,"disable_announcement_bar_mobile":true,"announcement_color_scheme":"inverse","page_full_width":false,"page_full_width_spacing":false,"top_bar_color_scheme":"background-2","disable_topbar":false,"disable_topbar_mobile":true,"top_bar_alignment":"left","header_mail":"info@example.com","header_address":"No: 58 A, East Madison Street, Baltimore, MD, USA 4508","text":"","enable_text_icon":false,"link_text":"","link":"","show_social":true,"enable_country_selector":false,"enable_language_selector":false}},"footer_style1":{"type":"footer_style1","blocks":{"de6bbb78-9eca-404b-82c5-fa2fc0c63f90":{"type":"newsletter","settings":{"heading":"Sign up for Newsletter","newsletter_subtext":"<p>Nulla tincidunt risam convallis itunu vatna bibendum. Sed estas, massa<\/p>","alignment":"left","enable_socialicon":true,"column_width":46}},"footer_style1-0":{"type":"link_list","settings":{"heading":"Information","menu":"footer","alignment":"","list_style":"vertical","column_width":22}},"23ddf3e1-de11-4185-a308-e181892b515c":{"type":"link_list","settings":{"heading":"About","menu":"footer","alignment":"","list_style":"vertical","column_width":22}},"c85fe6a2-26c2-4d9b-9bda-2ec4fcfdee0a":{"type":"link_list","settings":{"heading":"Shop by","menu":"footer","alignment":"left","list_style":"vertical","column_width":10}}},"block_order":["de6bbb78-9eca-404b-82c5-fa2fc0c63f90","footer_style1-0","23ddf3e1-de11-4185-a308-e181892b515c","c85fe6a2-26c2-4d9b-9bda-2ec4fcfdee0a"],"settings":{"page_full_width":false,"page_full_width_spacing":false,"color_scheme":"inverse","show_social":true,"show_usd":false,"copyright_content":"<p>All Right Reserved © 2023 Designthemes<\/p>","payment_enable":true,"footer_default":false,"border_right":false,"margin_top":0,"padding_top":60,"padding_bottom":60}},"footer_style2":{"type":"footer_style2","blocks":{"d85fbe91-23cd-45c0-9022-7e5745232243":{"type":"newsletter","settings":{"sub_heading":"Newsletter","heading":"Join Our Community And Get 20% Off On Your First Order","newsletter_subtext":"","alignment":"center","enable_socialicon":true}}},"block_order":["d85fbe91-23cd-45c0-9022-7e5745232243"],"settings":{"page_full_width":false,"page_full_width_spacing":false,"color_scheme":"background-2","show_social":true,"show_usd":false,"show_footer_bottom":false,"copyright_content":"<p>All Right Reserved © 2023 Designthemes<\/p>","payment_enable":true,"footer_default":true,"border_right":false,"margin_top":0,"padding_top":80,"padding_bottom":80}},"footer_style3":{"type":"footer_style3","blocks":{"b253cadd-e46c-4b5c-b5f7-7eb84a92988a":{"type":"address","settings":{"logo":"shopify:\/\/shop_images\/Group_134467.png","logo_width":300,"address_heading":"","description":"Cras eu pulvinar felis, vitae aliquet metus. aptent taciti sociosqu torquentper.","footer_address":"","footer_contact_no":"<p><a href=\"tel:000 - 123 - 456789\" title=\"tel:000 - 123 - 456789\">000 - 123 - 456789<\/a><\/p>","footer_contact_id":"info@example.com","office_website":"<p><a href=\"https:\/\/www.smyl.com\" title=\"https:\/\/www.smyl.com\">www.example.com<\/a><\/p>","enable_socialicon":true,"alignment":"left"}},"a7817e3b-b4ba-4fb9-9181-073b8dc38c6e":{"type":"link_list","settings":{"heading":"Company","menu":"footer","alignment":"left","list_style":"vertical"}},"3d388e38-c98c-4234-89f3-84dfe340d3f7":{"type":"link_list","settings":{"heading":"Help & Support","menu":"footer-help","alignment":"left","list_style":"vertical"}},"bd11441b-83e5-4381-bcc2-4a9431cfe4d7":{"type":"link_list","settings":{"heading":"Services Cities","menu":"footer-locations","alignment":"left","list_style":"vertical"}},"9255aaa0-66be-4d13-8f5d-c4a4ab890638":{"type":"newsletter","settings":{"sub_heading":"","heading":"Newsletter","newsletter_subtext":"<p>Subscribe our Newsletter to get the latest news and insights<\/p>","newsletter_subtext_privacy":"<p>By subscribing, you accept the Privacy Policy<\/p>","alignment":"left","enable_socialicon":false,"time_name":"Monday-Saturday","time":"9.00 Am - 9.00 Pm"}}},"block_order":["b253cadd-e46c-4b5c-b5f7-7eb84a92988a","a7817e3b-b4ba-4fb9-9181-073b8dc38c6e","3d388e38-c98c-4234-89f3-84dfe340d3f7","bd11441b-83e5-4381-bcc2-4a9431cfe4d7","9255aaa0-66be-4d13-8f5d-c4a4ab890638"],"settings":{"page_full_width":false,"page_full_width_spacing":false,"color_scheme":"background-2","show_social":true,"show_usd":true,"show_footer_bottom":true,"copyright_content":"<p>© 2025 <a href=\"#\" title=\"#\">Medikure+<\/a> | Design by <a href=\"https:\/\/themeforest.net\/user\/designthemes\/portfolio?direction=desc&order_by=sortable_at&view=grid\" title=\"https:\/\/themeforest.net\/user\/designthemes\/portfolio?direction=desc&order_by=sortable_at&view=grid\">DesignThemes<\/a>.<\/p>","payment_enable":true,"footer_default":false,"border_right":false,"show_bottom-icon":false,"margin_top":0,"padding_top":96,"padding_bottom":96}},"footer_style4":{"type":"footer_style4","blocks":{"de2c6d24-4ecb-4c3b-84cf-0891e5eb26a8":{"type":"newsletter","settings":{"sub_heading":"","heading":"SIGN UP TO NEWSLETTER","newsletter_subtext":"<p>Share contact information, store details, and brand content with your customers.<\/p>","enable_socialicon":false}},"f208ac9e-4181-41d5-bef4-6ad75b852d6a":{"type":"link_list","settings":{"heading":"CONTACT","menu":"footer","alignment":"left","list_style":"vertical"}},"4bd12437-1dd9-4ea8-8e13-58a67b4d67c4":{"type":"link_list","settings":{"heading":"Quick links","menu":"footer","alignment":"left","list_style":"vertical"}},"fef11a17-7306-4df0-9fa8-e4fb343e5ae6":{"type":"link_list","settings":{"heading":"Quick links","menu":"footer","alignment":"left","list_style":"vertical"}}},"block_order":["de2c6d24-4ecb-4c3b-84cf-0891e5eb26a8","f208ac9e-4181-41d5-bef4-6ad75b852d6a","4bd12437-1dd9-4ea8-8e13-58a67b4d67c4","fef11a17-7306-4df0-9fa8-e4fb343e5ae6"],"settings":{"page_full_width":false,"page_full_width_spacing":false,"color_scheme":"background-1","show_footer_bottom":false,"show_social":true,"payment_enable":true,"footer_default":false,"margin_top":0,"padding_top":36,"padding_bottom":36}}},"content_for_index":[],"blocks":{"14060646107696862457":{"type":"shopify:\/\/apps\/judge-me-reviews\/blocks\/judgeme_core\/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8","disabled":false,"settings":{}}}},"presets":{"Default":{"colors_solid_button_labels":"#ffffff","colors_accent_1":"#121212","gradient_accent_1":"","colors_accent_2":"#334fb4","gradient_accent_2":"","colors_text":"#121212","colors_outline_button_labels":"#121212","colors_background_1":"#ffffff","gradient_background_1":"","colors_background_2":"#f3f3f3","gradient_background_2":"","type_header_font":"assistant_n4","heading_scale":100,"type_body_font":"assistant_n4","body_scale":100,"page_width":1200,"spacing_sections":0,"spacing_grid_horizontal":8,"spacing_grid_vertical":8,"buttons_border_thickness":1,"buttons_border_opacity":100,"buttons_radius":0,"buttons_shadow_opacity":0,"buttons_shadow_horizontal_offset":0,"buttons_shadow_vertical_offset":4,"buttons_shadow_blur":5,"variant_pills_border_thickness":1,"variant_pills_border_opacity":55,"variant_pills_radius":40,"variant_pills_shadow_opacity":0,"variant_pills_shadow_horizontal_offset":0,"variant_pills_shadow_vertical_offset":4,"variant_pills_shadow_blur":5,"inputs_border_thickness":1,"inputs_border_opacity":55,"inputs_radius":0,"inputs_shadow_opacity":0,"inputs_shadow_horizontal_offset":0,"inputs_shadow_vertical_offset":4,"inputs_shadow_blur":5,"card_style":"standard","card_image_padding":0,"card_text_alignment":"left","card_color_scheme":"background-2","card_border_thickness":0,"card_border_opacity":10,"card_corner_radius":0,"card_shadow_opacity":0,"card_shadow_horizontal_offset":0,"card_shadow_vertical_offset":4,"card_shadow_blur":5,"text_boxes_border_thickness":0,"text_boxes_border_opacity":10,"text_boxes_radius":0,"text_boxes_shadow_opacity":0,"text_boxes_shadow_horizontal_offset":0,"text_boxes_shadow_vertical_offset":4,"text_boxes_shadow_blur":5,"media_border_thickness":1,"media_border_opacity":5,"media_radius":0,"media_shadow_opacity":0,"media_shadow_horizontal_offset":0,"media_shadow_vertical_offset":4,"media_shadow_blur":5,"popup_border_thickness":1,"popup_border_opacity":10,"popup_corner_radius":0,"popup_shadow_opacity":0,"popup_shadow_horizontal_offset":0,"popup_shadow_vertical_offset":4,"popup_shadow_blur":5,"drawer_border_thickness":1,"drawer_border_opacity":10,"drawer_shadow_opacity":0,"drawer_shadow_horizontal_offset":0,"drawer_shadow_vertical_offset":4,"drawer_shadow_blur":5,"badge_position":"bottom left","badge_corner_radius":40,"sale_badge_color_scheme":"accent-2","sold_out_badge_color_scheme":"inverse","accent_icons":"text","social_twitter_link":"","social_facebook_link":"","social_pinterest_link":"","social_instagram_link":"","social_tiktok_link":"","social_tumblr_link":"","social_snapchat_link":"","social_youtube_link":"","social_vimeo_link":"","predictive_search_enabled":true,"predictive_search_show_vendor":false,"predictive_search_show_price":false,"currency_code_enabled":true,"sections":{"announcement-bar":{"type":"announcement-bar","blocks":{"announcement-bar-0":{"type":"announcement","settings":{"text":"Welcome to our store","link":""}}},"block_order":["announcement-bar-0"],"settings":{}},"header":{"type":"header","settings":{"color_scheme":"background-1","logo_width":90,"logo_position":"middle-left","menu":"main-menu","show_line_separator":true,"enable_sticky_header":true,"margin_bottom":0}},"footer":{"type":"footer","blocks":{"footer-0":{"type":"link_list","settings":{"heading":"Quick links","menu":"footer"}},"footer-1":{"type":"link_list","settings":{"heading":"Info","menu":"footer"}},"footer-2":{"type":"text","settings":{"heading":"Our mission","subtext":"<p>Share contact information, store details, and brand content with your customers.<\/p>"}}},"block_order":["footer-0","footer-1","footer-2"],"settings":{"color_scheme":"background-1","show_social":true,"payment_enable":true,"margin_top":48,"padding_top":36,"padding_bottom":36}},"main-password-header":{"type":"main-password-header","settings":{"logo_max_width":100,"color_scheme":"background-1"}},"main-password-footer":{"type":"main-password-footer","settings":{"color_scheme":"background-1"}}}}},"platform_customizations":{"custom_css":[".bg-color-coal-black {background-color: #36454f;}"]}}
+{
+    "current":  {
+                    "colors_solid_button_labels":  "#D0090C",
+                    "colors_accent_1":  "#222222",
+                    "gradient_accent_1":  "",
+                    "colors_accent_2":  "#D0090C",
+                    "gradient_accent_2":  "",
+                    "colors_accent_3":  "#F7F8FA",
+                    "colors_text":  "#222222",
+                    "colors_outline_button_labels":  "#FFFFFF",
+                    "colors_background_1":  "#FFFFFF",
+                    "gradient_background_1":  "",
+                    "colors_background_2":  "#D0090C",
+                    "gradient_background_2":  "",
+                    "colors_background_3":  "#F7F8FA",
+                    "overlay_color":  "#F7F8FA",
+                    "preloader_enable":  true,
+                    "preloader":  "shopify://shop_images/Pulse-1s-200px.gif",
+                    "type_header_font":  "archivo_narrow_n6",
+                    "heading_scale":  100,
+                    "custom_font_script_1":  "@import url(\u0027https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700\u0026display=swap\u0027);",
+                    "custom_font_family_1":  "\u0027Inter\u0027, system-ui, Arial, sans-serif;",
+                    "type_body_font":  "twentieth_century_n4",
+                    "body_scale":  100,
+                    "custom_font_script_2":  "",
+                    "custom_font_family_2":  "\u0027Inter\u0027, system-ui, Arial, sans-serif;",
+                    "type_additional_font":  "nunito_n4",
+                    "custom_font_script_3":  "",
+                    "custom_font_family_3":  "\u0027Inter\u0027, system-ui, Arial, sans-serif;",
+                    "display_color_variant":  true,
+                    "display_item_size":  true,
+                    "enable_timer":  true,
+                    "enable_wishlist":  true,
+                    "enable_compare":  true,
+                    "enable_quickview":  false,
+                    "enable_quickadd":  true,
+                    "enable_scroll_to_top":  true,
+                    "offer_price_enable":  false,
+                    "page_width":  1440,
+                    "page_full_width_spacing":  4,
+                    "spacing_sections":  0,
+                    "spacing_grid_horizontal":  24,
+                    "spacing_grid_vertical":  24,
+                    "sidebar_width":  300,
+                    "buttons_border_thickness":  1,
+                    "buttons_border_opacity":  100,
+                    "buttons_radius":  8,
+                    "buttons_shadow_opacity":  0,
+                    "buttons_shadow_horizontal_offset":  0,
+                    "buttons_shadow_vertical_offset":  0,
+                    "buttons_shadow_blur":  0,
+                    "variant_pills_border_thickness":  0,
+                    "variant_pills_border_opacity":  55,
+                    "variant_pills_radius":  8,
+                    "variant_pills_shadow_opacity":  0,
+                    "variant_pills_shadow_horizontal_offset":  0,
+                    "variant_pills_shadow_vertical_offset":  4,
+                    "variant_pills_shadow_blur":  5,
+                    "inputs_border_thickness":  1,
+                    "inputs_border_opacity":  100,
+                    "inputs_radius":  8,
+                    "inputs_shadow_opacity":  0,
+                    "inputs_shadow_horizontal_offset":  0,
+                    "inputs_shadow_vertical_offset":  0,
+                    "inputs_shadow_blur":  0,
+                    "card_style":  "button_width_icons",
+                    "card_image_padding":  16,
+                    "card_text_alignment":  "left",
+                    "card_color_scheme":  "background-1",
+                    "card_border_thickness":  1,
+                    "card_border_opacity":  100,
+                    "card_corner_radius":  12,
+                    "card_shadow_opacity":  0,
+                    "card_shadow_horizontal_offset":  0,
+                    "card_shadow_vertical_offset":  0,
+                    "card_shadow_blur":  30,
+                    "text_boxes_border_thickness":  0,
+                    "text_boxes_border_opacity":  10,
+                    "text_boxes_radius":  12,
+                    "text_boxes_shadow_opacity":  0,
+                    "text_boxes_shadow_horizontal_offset":  0,
+                    "text_boxes_shadow_vertical_offset":  0,
+                    "text_boxes_shadow_blur":  5,
+                    "media_border_thickness":  0,
+                    "media_border_opacity":  0,
+                    "media_radius":  8,
+                    "media_shadow_opacity":  0,
+                    "media_shadow_horizontal_offset":  0,
+                    "media_shadow_vertical_offset":  0,
+                    "media_shadow_blur":  0,
+                    "popup_border_thickness":  0,
+                    "popup_border_opacity":  40,
+                    "popup_corner_radius":  12,
+                    "popup_shadow_opacity":  20,
+                    "popup_shadow_horizontal_offset":  0,
+                    "popup_shadow_vertical_offset":  4,
+                    "popup_shadow_blur":  15,
+                    "drawer_border_thickness":  1,
+                    "drawer_border_opacity":  45,
+                    "drawer_shadow_opacity":  0,
+                    "drawer_shadow_horizontal_offset":  0,
+                    "drawer_shadow_vertical_offset":  4,
+                    "drawer_shadow_blur":  0,
+                    "badge_position":  "top-left",
+                    "sale_badge_color_scheme":  "background-2",
+                    "sold_out_badge_color_scheme":  "background-1",
+                    "use_breadcrumb_title":  false,
+                    "breadcrumb_image":  "",
+                    "breadcrumb_style":  "start",
+                    "image_overlay_opacity":  0,
+                    "breadcrumb_padding_top":  15,
+                    "breadcrumb_padding_bottom":  15,
+                    "breadcrumb_margin_bottom":  0,
+                    "social_twitter_link":  "#",
+                    "social_facebook_link":  "#",
+                    "social_pinterest_link":  "",
+                    "social_instagram_link":  "#",
+                    "social_tiktok_link":  "",
+                    "social_tumblr_link":  "",
+                    "social_snapchat_link":  "",
+                    "social_youtube_link":  "#",
+                    "social_vimeo_link":  "",
+                    "predictive_search_enabled":  true,
+                    "predictive_search_show_vendor":  false,
+                    "predictive_search_show_price":  true,
+                    "favicon":  "shopify://shop_images/fav-icon.png",
+                    "currency_code_enabled":  true,
+                    "cart_type":  "drawer",
+                    "show_cart_note":  true,
+                    "show_gift_wrap":  true,
+                    "show_shipping_info":  true,
+                    "cart_drawer_collection":  "collection-1",
+                    "footer_type":  "style4",
+                    "show_discount_option":  true,
+                    "gradient_button_1":  "",
+                    "gradient_button_hover":  "",
+                    "search_tags":  "featured, trendy, sale, new",
+                    "search_collection":  "equipment",
+                    "swiper_enable":  true,
+                    "centered_slide":  false,
+                    "swiper_pagination":  false,
+                    "swiper_navigation":  false,
+                    "show_secondary_image":  true,
+                    "show_new_tag":  true,
+                    "show_rating":  true,
+                    "badge_corner_radius":  8,
+                    "accent_icons":  "accent-1",
+                    "show_vendor":  true,
+                    "timer_heading":  "Daily Deals Of The Day",
+                    "checkout_logo_image":  "shopify://shop_images/Group_134466.png",
+                    "checkout_logo_position":  "center",
+                    "checkout_body_background_color":  "#FFFFFF",
+                    "checkout_sidebar_background_color":  "#F7F8FA",
+                    "checkout_accent_color":  "#D0090C",
+                    "checkout_button_color":  "#D0090C",
+                    "button_style":  "button",
+                    "enable_cart_icon":  false,
+                    "enable_search":  false,
+                    "enable_stock_status_bar":  false,
+                    "sections":  {
+                                     "announcement-bar":  {
+                                                              "type":  "announcement-bar",
+                                                              "blocks":  {
+                                                                             "announcement-bar-0":  {
+                                                                                                        "type":  "announcement",
+                                                                                                        "settings":  {
+                                                                                                                         "text":  "Cada vez más cerca de ti",
+                                                                                                                         "link":  ""
+                                                                                                                     }
+                                                                                                    },
+                                                                             "26a5b632-ccfe-4348-b599-1e87c2b86bce":  {
+                                                                                                                          "type":  "announcement",
+                                                                                                                          "settings":  {
+                                                                                                                                           "text":  "3 sucursales en Chillán y Concepción",
+                                                                                                                                           "link":  ""
+                                                                                                                                       }
+                                                                                                                      },
+                                                                             "6785f306-a6b1-4f8d-abdc-7f21d70a632f":  {
+                                                                                                                          "type":  "announcement",
+                                                                                                                          "settings":  {
+                                                                                                                                           "text":  "Atención cercana y consulta de disponibilidad",
+                                                                                                                                           "link":  ""
+                                                                                                                                       }
+                                                                                                                      }
+                                                                         },
+                                                              "block_order":  [
+                                                                                  "announcement-bar-0",
+                                                                                  "26a5b632-ccfe-4348-b599-1e87c2b86bce",
+                                                                                  "6785f306-a6b1-4f8d-abdc-7f21d70a632f"
+                                                                              ],
+                                                              "settings":  {
+                                                                               "color_scheme":  "background-2",
+                                                                               "disable_announcement_bar":  false,
+                                                                               "disable_announcement_bar_mobile":  false
+                                                                           }
+                                                          },
+                                     "header":  {
+                                                    "type":  "header",
+                                                    "blocks":  {
+                                                                   "689f2b77-ea8d-4720-be35-516d4ab2a1f4":  {
+                                                                                                                "type":  "tab",
+                                                                                                                "settings":  {
+                                                                                                                                 "mega_1":  "shop",
+                                                                                                                                 "row_reverse":  false,
+                                                                                                                                 "enable_custom_width":  false,
+                                                                                                                                 "custom_megamenu_width":  75,
+                                                                                                                                 "tab-menu":  "vertical",
+                                                                                                                                 "tab1_heading":  "Health Care",
+                                                                                                                                 "tab1":  "health-care",
+                                                                                                                                 "tab1_columns":  "four-column",
+                                                                                                                                 "row_reverse_tab1":  false,
+                                                                                                                                 "tab2_heading":  "Diabetic Care",
+                                                                                                                                 "tab2":  "health-care",
+                                                                                                                                 "tab2_columns":  "four-column",
+                                                                                                                                 "row_reverse_tab2":  false,
+                                                                                                                                 "tab3_heading":  "Fitness Supplements",
+                                                                                                                                 "tab3":  "health-care",
+                                                                                                                                 "tab3_columns":  "four-column",
+                                                                                                                                 "row_reverse_tab3":  false,
+                                                                                                                                 "tab4_heading":  "Skin Care",
+                                                                                                                                 "tab4":  "health-care",
+                                                                                                                                 "tab4_columns":  "four-column",
+                                                                                                                                 "row_reverse_tab4":  false,
+                                                                                                                                 "tab5_heading":  "Ayurvedic Care",
+                                                                                                                                 "tab5":  "health-care",
+                                                                                                                                 "tab5_columns":  "five-column",
+                                                                                                                                 "row_reverse_tab5":  false,
+                                                                                                                                 "tab5_image":  "shopify://shop_images/pharmify.jpg"
+                                                                                                                             }
+                                                                                                            }
+                                                               },
+                                                    "block_order":  [
+                                                                        "689f2b77-ea8d-4720-be35-516d4ab2a1f4"
+                                                                    ],
+                                                    "settings":  {
+                                                                     "page_full_width":  false,
+                                                                     "page_full_width_spacing":  false,
+                                                                     "color_scheme":  "background-1",
+                                                                     "logo":  "shopify://shop_images/Group_134466.png",
+                                                                     "logo_width":  200,
+                                                                     "logo_position":  "middle",
+                                                                     "menu_alignment":  "left",
+                                                                     "menu":  "main-menu",
+                                                                     "show_secondary_menu":  false,
+                                                                     "secondary_menu":  "category",
+                                                                     "mobile_screen_width":  "1280",
+                                                                     "show_line_separator":  true,
+                                                                     "enable_sticky_header":  true,
+                                                                     "enable_transparent_header":  false,
+                                                                     "enable_country_selector":  true,
+                                                                     "enable_language_selector":  true,
+                                                                     "search_style":  "search_box",
+                                                                     "show_header_wishlist":  true,
+                                                                     "show_header_compare":  true,
+                                                                     "show_account":  true,
+                                                                     "show_header_cart":  true,
+                                                                     "header_icon_type":  "icon",
+                                                                     "show_category_menu":  false,
+                                                                     "category_heading":  "All categories",
+                                                                     "category_menu":  "",
+                                                                     "margin_bottom":  0,
+                                                                     "enable_sale":  false,
+                                                                     "sale_txt":  "Sale",
+                                                                     "sale_tags":  "product",
+                                                                     "enable_new":  false,
+                                                                     "new_txt":  "New",
+                                                                     "new_tags":  "blog",
+                                                                     "enable_hot":  false,
+                                                                     "hot_txt":  "Hot",
+                                                                     "hot_tags":  "",
+                                                                     "dropdown_style":  "container_width_dropdown"
+                                                                 }
+                                                },
+                                     "footer":  {
+                                                    "type":  "footer",
+                                                    "blocks":  {
+                                                                   "3408e200-d33a-433c-bdd0-1d9c73fff07e":  {
+                                                                                                                "type":  "link_list",
+                                                                                                                "settings":  {
+                                                                                                                                 "heading":  "INFORMATION",
+                                                                                                                                 "menu":  "",
+                                                                                                                                 "alignment":  "",
+                                                                                                                                 "list_style":  "vertical"
+                                                                                                                             }
+                                                                                                            },
+                                                                   "8c88a831-9d3f-4039-9e74-6f7b20caa8ff":  {
+                                                                                                                "type":  "link_list",
+                                                                                                                "settings":  {
+                                                                                                                                 "heading":  "CATEGOIRES",
+                                                                                                                                 "menu":  "footer",
+                                                                                                                                 "alignment":  "",
+                                                                                                                                 "list_style":  "vertical"
+                                                                                                                             }
+                                                                                                            },
+                                                                   "c74e60da-4417-4dfc-a562-f773ffc44358":  {
+                                                                                                                "type":  "link_list",
+                                                                                                                "settings":  {
+                                                                                                                                 "heading":  "SERVICES",
+                                                                                                                                 "menu":  "",
+                                                                                                                                 "alignment":  "",
+                                                                                                                                 "list_style":  "vertical"
+                                                                                                                             }
+                                                                                                            },
+                                                                   "09ace26c-9d2d-4858-92da-e8b4cee95848":  {
+                                                                                                                "type":  "newsletter",
+                                                                                                                "settings":  {
+                                                                                                                                 "heading":  "JOIN US",
+                                                                                                                                 "newsletter_subtext":  "\u003cp\u003eNew subscribers receive 10% off their first purchase\u003c/p\u003e",
+                                                                                                                                 "alignment":  "left",
+                                                                                                                                 "enable_input_field":  true,
+                                                                                                                                 "button_style":  "icon"
+                                                                                                                             }
+                                                                                                            }
+                                                               },
+                                                    "block_order":  [
+                                                                        "3408e200-d33a-433c-bdd0-1d9c73fff07e",
+                                                                        "8c88a831-9d3f-4039-9e74-6f7b20caa8ff",
+                                                                        "c74e60da-4417-4dfc-a562-f773ffc44358",
+                                                                        "09ace26c-9d2d-4858-92da-e8b4cee95848"
+                                                                    ],
+                                                    "settings":  {
+                                                                     "page_full_width":  true,
+                                                                     "page_full_width_spacing":  false,
+                                                                     "color_scheme":  "background-1",
+                                                                     "show_social":  true,
+                                                                     "copyright_content":  "\u003cp\u003e© 2026 Farmacias Dr. Chase. Todos los derechos reservados.\u003c/p\u003e",
+                                                                     "payment_enable":  true,
+                                                                     "footer_default":  false,
+                                                                     "border_right":  true,
+                                                                     "margin_top":  0,
+                                                                     "padding_top":  36,
+                                                                     "padding_bottom":  40
+                                                                 }
+                                                },
+                                     "main-password-header":  {
+                                                                  "type":  "main-password-header",
+                                                                  "settings":  {
+                                                                                   "logo":  "shopify://shop_images/Group_134466.png",
+                                                                                   "logo_max_width":  200,
+                                                                                   "color_scheme":  "background-1"
+                                                                               }
+                                                              },
+                                     "main-password-footer":  {
+                                                                  "type":  "main-password-footer",
+                                                                  "settings":  {
+                                                                                   "color_scheme":  "background-1"
+                                                                               }
+                                                              },
+                                     "suggested-products":  {
+                                                                "type":  "suggested-products",
+                                                                "blocks":  {
+                                                                               "a4ab6c6f-a1de-4166-8ecc-4cb9642b61db":  {
+                                                                                                                            "type":  "image",
+                                                                                                                            "settings":  {
+                                                                                                                                             "product":  "healthy-care-tablets-1",
+                                                                                                                                             "from":  "",
+                                                                                                                                             "time":  "9 Minutes ago"
+                                                                                                                                         }
+                                                                                                                        },
+                                                                               "1af91c39-c0a1-43f1-bec9-efb91982e75e":  {
+                                                                                                                            "type":  "image",
+                                                                                                                            "settings":  {
+                                                                                                                                             "product":  "cbd-oil-1500-mg-spectrum-1",
+                                                                                                                                             "from":  "",
+                                                                                                                                             "time":  "49 Minutes ago"
+                                                                                                                                         }
+                                                                                                                        }
+                                                                           },
+                                                                "block_order":  [
+                                                                                    "a4ab6c6f-a1de-4166-8ecc-4cb9642b61db",
+                                                                                    "1af91c39-c0a1-43f1-bec9-efb91982e75e"
+                                                                                ],
+                                                                "settings":  {
+                                                                                 "display_recent_purchase":  false,
+                                                                                 "placement":  "left",
+                                                                                 "text":  "Someone purchased"
+                                                                             }
+                                                            },
+                                     "cookie-banner":  {
+                                                           "type":  "cookie-banner",
+                                                           "settings":  {
+                                                                            "show_gdpr":  false,
+                                                                            "style":  "right",
+                                                                            "color_scheme":  "background-1",
+                                                                            "text":  "Please click Accept Cookies to continue to use the site.",
+                                                                            "accept":  "Accept",
+                                                                            "decline":  "Decline",
+                                                                            "button_padding":  "10px 20px 10px 20px"
+                                                                        }
+                                                       },
+                                     "newsletter-modal":  {
+                                                              "type":  "newsletter-modal",
+                                                              "blocks":  {
+                                                                             "ad2319a5-3b0a-4abe-8f83-a627ca9b3c2c":  {
+                                                                                                                          "type":  "heading",
+                                                                                                                          "settings":  {
+                                                                                                                                           "heading":  "News Letter"
+                                                                                                                                       }
+                                                                                                                      },
+                                                                             "03297923-22c8-4e4e-bcf4-b26fb6693c69":  {
+                                                                                                                          "type":  "paragraph",
+                                                                                                                          "settings":  {
+                                                                                                                                           "paragraph":  "\u003cp\u003eSubscribe to our newsletter and get exclusive offer and latest updates\u003c/p\u003e"
+                                                                                                                                       }
+                                                                                                                      },
+                                                                             "8b169acd-6538-4ffb-8180-993928abf105":  {
+                                                                                                                          "type":  "email_form",
+                                                                                                                          "settings":  {
+
+                                                                                                                                       }
+                                                                                                                      }
+                                                                         },
+                                                              "block_order":  [
+                                                                                  "ad2319a5-3b0a-4abe-8f83-a627ca9b3c2c",
+                                                                                  "03297923-22c8-4e4e-bcf4-b26fb6693c69",
+                                                                                  "8b169acd-6538-4ffb-8180-993928abf105"
+                                                                              ],
+                                                              "settings":  {
+                                                                               "color_scheme":  "accent-2",
+                                                                               "modal_bg_opacity":  "0.8",
+                                                                               "enable_newsletter_modal":  false,
+                                                                               "cookie_expires":  1,
+                                                                               "cookie_modal_delay":  "5000",
+                                                                               "block_text_align":  "text-start",
+                                                                               "modal_bg_image":  "shopify://shop_images/mobile-slider-2.jpg",
+                                                                               "enable_social_icon":  false
+                                                                           }
+                                                          },
+                                     "top-bar":  {
+                                                     "type":  "top-bar",
+                                                     "blocks":  {
+                                                                    "57066741-17b7-4002-a51d-6c5a1c480ed7":  {
+                                                                                                                 "type":  "announcement",
+                                                                                                                 "settings":  {
+                                                                                                                                  "text":  "Cada vez más cerca de ti",
+                                                                                                                                  "link":  ""
+                                                                                                                              }
+                                                                                                             }
+                                                                },
+                                                     "block_order":  [
+                                                                         "57066741-17b7-4002-a51d-6c5a1c480ed7"
+                                                                     ],
+                                                     "settings":  {
+                                                                      "disable_announcement_bar":  true,
+                                                                      "disable_announcement_bar_mobile":  true,
+                                                                      "announcement_color_scheme":  "background-2",
+                                                                      "page_full_width":  false,
+                                                                      "page_full_width_spacing":  false,
+                                                                      "top_bar_color_scheme":  "background-2",
+                                                                      "disable_topbar":  false,
+                                                                      "disable_topbar_mobile":  true,
+                                                                      "top_bar_alignment":  "left",
+                                                                      "header_mail":  "contacto@farmaciasdrchase.cl",
+                                                                      "header_address":  "Chillán (Constitución 810 · Alonso de Ercilla 4980) · Concepción (Av. Ramón Carrasco 684)",
+                                                                      "text":  "",
+                                                                      "enable_text_icon":  false,
+                                                                      "link_text":  "",
+                                                                      "link":  "",
+                                                                      "show_social":  true,
+                                                                      "enable_country_selector":  false,
+                                                                      "enable_language_selector":  false
+                                                                  }
+                                                 },
+                                     "footer_style1":  {
+                                                           "type":  "footer_style1",
+                                                           "blocks":  {
+                                                                          "de6bbb78-9eca-404b-82c5-fa2fc0c63f90":  {
+                                                                                                                       "type":  "newsletter",
+                                                                                                                       "settings":  {
+                                                                                                                                        "heading":  "Sign up for Newsletter",
+                                                                                                                                        "newsletter_subtext":  "\u003cp\u003eNulla tincidunt risam convallis itunu vatna bibendum. Sed estas, massa\u003c/p\u003e",
+                                                                                                                                        "alignment":  "left",
+                                                                                                                                        "enable_socialicon":  true,
+                                                                                                                                        "column_width":  46
+                                                                                                                                    }
+                                                                                                                   },
+                                                                          "footer_style1-0":  {
+                                                                                                  "type":  "link_list",
+                                                                                                  "settings":  {
+                                                                                                                   "heading":  "Information",
+                                                                                                                   "menu":  "footer",
+                                                                                                                   "alignment":  "",
+                                                                                                                   "list_style":  "vertical",
+                                                                                                                   "column_width":  22
+                                                                                                               }
+                                                                                              },
+                                                                          "23ddf3e1-de11-4185-a308-e181892b515c":  {
+                                                                                                                       "type":  "link_list",
+                                                                                                                       "settings":  {
+                                                                                                                                        "heading":  "About",
+                                                                                                                                        "menu":  "footer",
+                                                                                                                                        "alignment":  "",
+                                                                                                                                        "list_style":  "vertical",
+                                                                                                                                        "column_width":  22
+                                                                                                                                    }
+                                                                                                                   },
+                                                                          "c85fe6a2-26c2-4d9b-9bda-2ec4fcfdee0a":  {
+                                                                                                                       "type":  "link_list",
+                                                                                                                       "settings":  {
+                                                                                                                                        "heading":  "Shop by",
+                                                                                                                                        "menu":  "footer",
+                                                                                                                                        "alignment":  "left",
+                                                                                                                                        "list_style":  "vertical",
+                                                                                                                                        "column_width":  10
+                                                                                                                                    }
+                                                                                                                   }
+                                                                      },
+                                                           "block_order":  [
+                                                                               "de6bbb78-9eca-404b-82c5-fa2fc0c63f90",
+                                                                               "footer_style1-0",
+                                                                               "23ddf3e1-de11-4185-a308-e181892b515c",
+                                                                               "c85fe6a2-26c2-4d9b-9bda-2ec4fcfdee0a"
+                                                                           ],
+                                                           "settings":  {
+                                                                            "page_full_width":  false,
+                                                                            "page_full_width_spacing":  false,
+                                                                            "color_scheme":  "inverse",
+                                                                            "show_social":  true,
+                                                                            "show_usd":  false,
+                                                                            "copyright_content":  "\u003cp\u003e© 2026 Farmacias Dr. Chase. Todos los derechos reservados.\u003c/p\u003e",
+                                                                            "payment_enable":  true,
+                                                                            "footer_default":  false,
+                                                                            "border_right":  false,
+                                                                            "margin_top":  0,
+                                                                            "padding_top":  60,
+                                                                            "padding_bottom":  60
+                                                                        }
+                                                       },
+                                     "footer_style2":  {
+                                                           "type":  "footer_style2",
+                                                           "blocks":  {
+                                                                          "d85fbe91-23cd-45c0-9022-7e5745232243":  {
+                                                                                                                       "type":  "newsletter",
+                                                                                                                       "settings":  {
+                                                                                                                                        "sub_heading":  "Newsletter",
+                                                                                                                                        "heading":  "Join Our Community And Get 20% Off On Your First Order",
+                                                                                                                                        "newsletter_subtext":  "",
+                                                                                                                                        "alignment":  "center",
+                                                                                                                                        "enable_socialicon":  true
+                                                                                                                                    }
+                                                                                                                   }
+                                                                      },
+                                                           "block_order":  [
+                                                                               "d85fbe91-23cd-45c0-9022-7e5745232243"
+                                                                           ],
+                                                           "settings":  {
+                                                                            "page_full_width":  false,
+                                                                            "page_full_width_spacing":  false,
+                                                                            "color_scheme":  "background-2",
+                                                                            "show_social":  true,
+                                                                            "show_usd":  false,
+                                                                            "show_footer_bottom":  false,
+                                                                            "copyright_content":  "\u003cp\u003e© 2026 Farmacias Dr. Chase. Todos los derechos reservados.\u003c/p\u003e",
+                                                                            "payment_enable":  true,
+                                                                            "footer_default":  true,
+                                                                            "border_right":  false,
+                                                                            "margin_top":  0,
+                                                                            "padding_top":  80,
+                                                                            "padding_bottom":  80
+                                                                        }
+                                                       },
+                                     "footer_style3":  {
+                                                           "type":  "footer_style3",
+                                                           "blocks":  {
+                                                                          "b253cadd-e46c-4b5c-b5f7-7eb84a92988a":  {
+                                                                                                                       "type":  "address",
+                                                                                                                       "settings":  {
+                                                                                                                                        "logo":  "shopify://shop_images/Group_134467.png",
+                                                                                                                                        "logo_width":  300,
+                                                                                                                                        "address_heading":  "",
+                                                                                                                                        "description":  "Una farmacia cercana, con atención profesional y 3 sucursales en Chillán y Concepción.",
+                                                                                                                                        "footer_address":  "",
+                                                                                                                                        "footer_contact_no":  "\u003cp\u003e\u003ca href=\"tel:000 - 123 - 456789\" title=\"tel:000 - 123 - 456789\"\u003e000 - 123 - 456789\u003c/a\u003e\u003c/p\u003e",
+                                                                                                                                        "footer_contact_id":  "contacto@farmaciasdrchase.cl",
+                                                                                                                                        "office_website":  "\u003cp\u003eChillán y Concepción, Chile\u003c/p\u003e",
+                                                                                                                                        "enable_socialicon":  true,
+                                                                                                                                        "alignment":  "left"
+                                                                                                                                    }
+                                                                                                                   },
+                                                                          "a7817e3b-b4ba-4fb9-9181-073b8dc38c6e":  {
+                                                                                                                       "type":  "link_list",
+                                                                                                                       "settings":  {
+                                                                                                                                        "heading":  "Farmacia",
+                                                                                                                                        "menu":  "footer",
+                                                                                                                                        "alignment":  "left",
+                                                                                                                                        "list_style":  "vertical"
+                                                                                                                                    }
+                                                                                                                   },
+                                                                          "3d388e38-c98c-4234-89f3-84dfe340d3f7":  {
+                                                                                                                       "type":  "link_list",
+                                                                                                                       "settings":  {
+                                                                                                                                        "heading":  "Ayuda y soporte",
+                                                                                                                                        "menu":  "footer-help",
+                                                                                                                                        "alignment":  "left",
+                                                                                                                                        "list_style":  "vertical"
+                                                                                                                                    }
+                                                                                                                   },
+                                                                          "bd11441b-83e5-4381-bcc2-4a9431cfe4d7":  {
+                                                                                                                       "type":  "link_list",
+                                                                                                                       "settings":  {
+                                                                                                                                        "heading":  "Sucursales",
+                                                                                                                                        "menu":  "footer-locations",
+                                                                                                                                        "alignment":  "left",
+                                                                                                                                        "list_style":  "vertical"
+                                                                                                                                    }
+                                                                                                                   },
+                                                                          "9255aaa0-66be-4d13-8f5d-c4a4ab890638":  {
+                                                                                                                       "type":  "newsletter",
+                                                                                                                       "settings":  {
+                                                                                                                                        "sub_heading":  "",
+                                                                                                                                        "heading":  "Novedades",
+                                                                                                                                        "newsletter_subtext":  "\u003cp\u003eRecibe información útil sobre cuidado diario y disponibilidad en sucursales.\u003c/p\u003e",
+                                                                                                                                        "newsletter_subtext_privacy":  "\u003cp\u003eAl suscribirte aceptas nuestra Política de Privacidad.\u003c/p\u003e",
+                                                                                                                                        "alignment":  "left",
+                                                                                                                                        "enable_socialicon":  false,
+                                                                                                                                        "time_name":  "Lunes a Sábado",
+                                                                                                                                        "time":  "9.00 Am - 9.00 Pm"
+                                                                                                                                    }
+                                                                                                                   }
+                                                                      },
+                                                           "block_order":  [
+                                                                               "b253cadd-e46c-4b5c-b5f7-7eb84a92988a",
+                                                                               "a7817e3b-b4ba-4fb9-9181-073b8dc38c6e",
+                                                                               "3d388e38-c98c-4234-89f3-84dfe340d3f7",
+                                                                               "bd11441b-83e5-4381-bcc2-4a9431cfe4d7",
+                                                                               "9255aaa0-66be-4d13-8f5d-c4a4ab890638"
+                                                                           ],
+                                                           "settings":  {
+                                                                            "page_full_width":  false,
+                                                                            "page_full_width_spacing":  false,
+                                                                            "color_scheme":  "background-2",
+                                                                            "show_social":  true,
+                                                                            "show_usd":  true,
+                                                                            "show_footer_bottom":  true,
+                                                                            "copyright_content":  "\u003cp\u003e© 2026 Farmacias Dr. Chase. Cada vez más cerca de ti.\u003c/p\u003e",
+                                                                            "payment_enable":  true,
+                                                                            "footer_default":  false,
+                                                                            "border_right":  false,
+                                                                            "show_bottom-icon":  false,
+                                                                            "margin_top":  0,
+                                                                            "padding_top":  96,
+                                                                            "padding_bottom":  96
+                                                                        }
+                                                       },
+                                     "footer_style4":  {
+                                                           "type":  "footer_style4",
+                                                           "blocks":  {
+                                                                          "de2c6d24-4ecb-4c3b-84cf-0891e5eb26a8":  {
+                                                                                                                       "type":  "newsletter",
+                                                                                                                       "settings":  {
+                                                                                                                                        "sub_heading":  "",
+                                                                                                                                        "heading":  "SIGN UP TO NEWSLETTER",
+                                                                                                                                        "newsletter_subtext":  "\u003cp\u003eShare contact information, store details, and brand content with your customers.\u003c/p\u003e",
+                                                                                                                                        "enable_socialicon":  false
+                                                                                                                                    }
+                                                                                                                   },
+                                                                          "f208ac9e-4181-41d5-bef4-6ad75b852d6a":  {
+                                                                                                                       "type":  "link_list",
+                                                                                                                       "settings":  {
+                                                                                                                                        "heading":  "CONTACT",
+                                                                                                                                        "menu":  "footer",
+                                                                                                                                        "alignment":  "left",
+                                                                                                                                        "list_style":  "vertical"
+                                                                                                                                    }
+                                                                                                                   },
+                                                                          "4bd12437-1dd9-4ea8-8e13-58a67b4d67c4":  {
+                                                                                                                       "type":  "link_list",
+                                                                                                                       "settings":  {
+                                                                                                                                        "heading":  "Quick links",
+                                                                                                                                        "menu":  "footer",
+                                                                                                                                        "alignment":  "left",
+                                                                                                                                        "list_style":  "vertical"
+                                                                                                                                    }
+                                                                                                                   },
+                                                                          "fef11a17-7306-4df0-9fa8-e4fb343e5ae6":  {
+                                                                                                                       "type":  "link_list",
+                                                                                                                       "settings":  {
+                                                                                                                                        "heading":  "Quick links",
+                                                                                                                                        "menu":  "footer",
+                                                                                                                                        "alignment":  "left",
+                                                                                                                                        "list_style":  "vertical"
+                                                                                                                                    }
+                                                                                                                   }
+                                                                      },
+                                                           "block_order":  [
+                                                                               "de2c6d24-4ecb-4c3b-84cf-0891e5eb26a8",
+                                                                               "f208ac9e-4181-41d5-bef4-6ad75b852d6a",
+                                                                               "4bd12437-1dd9-4ea8-8e13-58a67b4d67c4",
+                                                                               "fef11a17-7306-4df0-9fa8-e4fb343e5ae6"
+                                                                           ],
+                                                           "settings":  {
+                                                                            "page_full_width":  false,
+                                                                            "page_full_width_spacing":  false,
+                                                                            "color_scheme":  "background-1",
+                                                                            "show_footer_bottom":  false,
+                                                                            "show_social":  true,
+                                                                            "payment_enable":  true,
+                                                                            "footer_default":  false,
+                                                                            "margin_top":  0,
+                                                                            "padding_top":  36,
+                                                                            "padding_bottom":  36
+                                                                        }
+                                                       }
+                                 },
+                    "content_for_index":  [
+
+                                          ],
+                    "blocks":  {
+                                   "14060646107696862457":  {
+                                                                "type":  "shopify://apps/judge-me-reviews/blocks/judgeme_core/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+                                                                "disabled":  false,
+                                                                "settings":  {
+
+                                                                             }
+                                                            }
+                               }
+                },
+    "presets":  {
+                    "Default":  {
+                                    "colors_solid_button_labels":  "#ffffff",
+                                    "colors_accent_1":  "#121212",
+                                    "gradient_accent_1":  "",
+                                    "colors_accent_2":  "#334fb4",
+                                    "gradient_accent_2":  "",
+                                    "colors_text":  "#121212",
+                                    "colors_outline_button_labels":  "#121212",
+                                    "colors_background_1":  "#ffffff",
+                                    "gradient_background_1":  "",
+                                    "colors_background_2":  "#f3f3f3",
+                                    "gradient_background_2":  "",
+                                    "type_header_font":  "assistant_n4",
+                                    "heading_scale":  100,
+                                    "type_body_font":  "assistant_n4",
+                                    "body_scale":  100,
+                                    "page_width":  1200,
+                                    "spacing_sections":  0,
+                                    "spacing_grid_horizontal":  8,
+                                    "spacing_grid_vertical":  8,
+                                    "buttons_border_thickness":  1,
+                                    "buttons_border_opacity":  100,
+                                    "buttons_radius":  0,
+                                    "buttons_shadow_opacity":  0,
+                                    "buttons_shadow_horizontal_offset":  0,
+                                    "buttons_shadow_vertical_offset":  4,
+                                    "buttons_shadow_blur":  5,
+                                    "variant_pills_border_thickness":  1,
+                                    "variant_pills_border_opacity":  55,
+                                    "variant_pills_radius":  40,
+                                    "variant_pills_shadow_opacity":  0,
+                                    "variant_pills_shadow_horizontal_offset":  0,
+                                    "variant_pills_shadow_vertical_offset":  4,
+                                    "variant_pills_shadow_blur":  5,
+                                    "inputs_border_thickness":  1,
+                                    "inputs_border_opacity":  55,
+                                    "inputs_radius":  0,
+                                    "inputs_shadow_opacity":  0,
+                                    "inputs_shadow_horizontal_offset":  0,
+                                    "inputs_shadow_vertical_offset":  4,
+                                    "inputs_shadow_blur":  5,
+                                    "card_style":  "standard",
+                                    "card_image_padding":  0,
+                                    "card_text_alignment":  "left",
+                                    "card_color_scheme":  "background-2",
+                                    "card_border_thickness":  0,
+                                    "card_border_opacity":  10,
+                                    "card_corner_radius":  0,
+                                    "card_shadow_opacity":  0,
+                                    "card_shadow_horizontal_offset":  0,
+                                    "card_shadow_vertical_offset":  4,
+                                    "card_shadow_blur":  5,
+                                    "text_boxes_border_thickness":  0,
+                                    "text_boxes_border_opacity":  10,
+                                    "text_boxes_radius":  0,
+                                    "text_boxes_shadow_opacity":  0,
+                                    "text_boxes_shadow_horizontal_offset":  0,
+                                    "text_boxes_shadow_vertical_offset":  4,
+                                    "text_boxes_shadow_blur":  5,
+                                    "media_border_thickness":  1,
+                                    "media_border_opacity":  5,
+                                    "media_radius":  0,
+                                    "media_shadow_opacity":  0,
+                                    "media_shadow_horizontal_offset":  0,
+                                    "media_shadow_vertical_offset":  4,
+                                    "media_shadow_blur":  5,
+                                    "popup_border_thickness":  1,
+                                    "popup_border_opacity":  10,
+                                    "popup_corner_radius":  0,
+                                    "popup_shadow_opacity":  0,
+                                    "popup_shadow_horizontal_offset":  0,
+                                    "popup_shadow_vertical_offset":  4,
+                                    "popup_shadow_blur":  5,
+                                    "drawer_border_thickness":  1,
+                                    "drawer_border_opacity":  10,
+                                    "drawer_shadow_opacity":  0,
+                                    "drawer_shadow_horizontal_offset":  0,
+                                    "drawer_shadow_vertical_offset":  4,
+                                    "drawer_shadow_blur":  5,
+                                    "badge_position":  "bottom left",
+                                    "badge_corner_radius":  40,
+                                    "sale_badge_color_scheme":  "accent-2",
+                                    "sold_out_badge_color_scheme":  "inverse",
+                                    "accent_icons":  "text",
+                                    "social_twitter_link":  "",
+                                    "social_facebook_link":  "",
+                                    "social_pinterest_link":  "",
+                                    "social_instagram_link":  "",
+                                    "social_tiktok_link":  "",
+                                    "social_tumblr_link":  "",
+                                    "social_snapchat_link":  "",
+                                    "social_youtube_link":  "",
+                                    "social_vimeo_link":  "",
+                                    "predictive_search_enabled":  true,
+                                    "predictive_search_show_vendor":  false,
+                                    "predictive_search_show_price":  false,
+                                    "currency_code_enabled":  true,
+                                    "sections":  {
+                                                     "announcement-bar":  {
+                                                                              "type":  "announcement-bar",
+                                                                              "blocks":  {
+                                                                                             "announcement-bar-0":  {
+                                                                                                                        "type":  "announcement",
+                                                                                                                        "settings":  {
+                                                                                                                                         "text":  "Welcome to our store",
+                                                                                                                                         "link":  ""
+                                                                                                                                     }
+                                                                                                                    }
+                                                                                         },
+                                                                              "block_order":  [
+                                                                                                  "announcement-bar-0"
+                                                                                              ],
+                                                                              "settings":  {
+
+                                                                                           }
+                                                                          },
+                                                     "header":  {
+                                                                    "type":  "header",
+                                                                    "settings":  {
+                                                                                     "color_scheme":  "background-1",
+                                                                                     "logo_width":  90,
+                                                                                     "logo_position":  "middle-left",
+                                                                                     "menu":  "main-menu",
+                                                                                     "show_line_separator":  true,
+                                                                                     "enable_sticky_header":  true,
+                                                                                     "margin_bottom":  0
+                                                                                 }
+                                                                },
+                                                     "footer":  {
+                                                                    "type":  "footer",
+                                                                    "blocks":  {
+                                                                                   "footer-0":  {
+                                                                                                    "type":  "link_list",
+                                                                                                    "settings":  {
+                                                                                                                     "heading":  "Quick links",
+                                                                                                                     "menu":  "footer"
+                                                                                                                 }
+                                                                                                },
+                                                                                   "footer-1":  {
+                                                                                                    "type":  "link_list",
+                                                                                                    "settings":  {
+                                                                                                                     "heading":  "Info",
+                                                                                                                     "menu":  "footer"
+                                                                                                                 }
+                                                                                                },
+                                                                                   "footer-2":  {
+                                                                                                    "type":  "text",
+                                                                                                    "settings":  {
+                                                                                                                     "heading":  "Our mission",
+                                                                                                                     "subtext":  "\u003cp\u003eShare contact information, store details, and brand content with your customers.\u003c/p\u003e"
+                                                                                                                 }
+                                                                                                }
+                                                                               },
+                                                                    "block_order":  [
+                                                                                        "footer-0",
+                                                                                        "footer-1",
+                                                                                        "footer-2"
+                                                                                    ],
+                                                                    "settings":  {
+                                                                                     "color_scheme":  "background-1",
+                                                                                     "show_social":  true,
+                                                                                     "payment_enable":  true,
+                                                                                     "margin_top":  48,
+                                                                                     "padding_top":  36,
+                                                                                     "padding_bottom":  36
+                                                                                 }
+                                                                },
+                                                     "main-password-header":  {
+                                                                                  "type":  "main-password-header",
+                                                                                  "settings":  {
+                                                                                                   "logo_max_width":  100,
+                                                                                                   "color_scheme":  "background-1"
+                                                                                               }
+                                                                              },
+                                                     "main-password-footer":  {
+                                                                                  "type":  "main-password-footer",
+                                                                                  "settings":  {
+                                                                                                   "color_scheme":  "background-1"
+                                                                                               }
+                                                                              }
+                                                 }
+                                }
+                },
+    "platform_customizations":  {
+                                    "custom_css":  [
+                                                       ".bg-color-coal-black {background-color: #36454f;}"
+                                                   ]
+                                }
+}

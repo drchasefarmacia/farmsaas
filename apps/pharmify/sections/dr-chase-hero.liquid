@@ -1,0 +1,503 @@
+{% comment %}
+  Hero / Slider Principal + Barra de Confianza — Farmacias Dr. Chase
+  - Soporta 1 slide (hero estático) o múltiples slides (slider con flechas, puntos y autoplay).
+  - Cada slide permite color de fondo, imagen de fondo escritorio/móvil, overlay, texto blanco y emblema de cruz.
+  - La barra de confianza permanece siempre visible fuera del carrusel (Manual pág. 13).
+{% endcomment %}
+
+{%- assign slide_count = section.blocks.size -%}
+
+{% style %}
+  #shopify-section-{{ section.id }} .dc-hero-slider {
+    position: relative;
+    overflow: hidden;
+  }
+
+  #shopify-section-{{ section.id }} .dc-hero-track {
+    display: flex;
+    transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+    will-change: transform;
+  }
+
+  #shopify-section-{{ section.id }} .dc-hero-slide {
+    position: relative;
+    min-width: 100%;
+    box-sizing: border-box;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  #shopify-section-{{ section.id }} .dc-hero-slide__overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  #shopify-section-{{ section.id }} .dc-hero-slide__content {
+    position: relative;
+    z-index: 1;
+    padding-top: {{ section.settings.padding_vertical | default: 48 }}px;
+    padding-bottom: {{ section.settings.padding_vertical | default: 48 }}px;
+  }
+
+  #shopify-section-{{ section.id }} .dc-hero-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid var(--border, #E5E7EB);
+    background-color: rgba(255, 255, 255, 0.92);
+    color: var(--text, #222222);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  #shopify-section-{{ section.id }} .dc-hero-nav:hover {
+    background-color: var(--action, #D0090C);
+    border-color: var(--action, #D0090C);
+    color: #FFFFFF;
+  }
+
+  #shopify-section-{{ section.id }} .dc-hero-nav--prev { left: 16px; }
+  #shopify-section-{{ section.id }} .dc-hero-nav--next { right: 16px; }
+
+  #shopify-section-{{ section.id }} .dc-hero-dots {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    gap: 8px;
+  }
+
+  #shopify-section-{{ section.id }} .dc-hero-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1.5px solid var(--action, #D0090C);
+    background-color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+
+  #shopify-section-{{ section.id }} .dc-hero-dot[aria-current="true"] {
+    width: 24px;
+    background-color: var(--action, #D0090C);
+  }
+
+  {% for block in section.blocks %}
+    #dc-slide-{{ block.id }} {
+      background-color: {{ block.settings.bg_color | default: '#FEF2F2' }};
+      {% if block.settings.bg_image != blank %}
+        background-image: url('{{ block.settings.bg_image | image_url: width: 1920 }}');
+      {% endif %}
+    }
+    {% if block.settings.bg_image_mobile != blank %}
+      @media screen and (max-width: 749px) {
+        #dc-slide-{{ block.id }} {
+          background-image: url('{{ block.settings.bg_image_mobile | image_url: width: 900 }}');
+        }
+      }
+    {% endif %}
+  {% endfor %}
+{% endstyle %}
+
+<section class="dc-hero" style="border-bottom:1px solid var(--border,#E5E7EB);">
+  <div
+    class="dc-hero-slider"
+    id="dc-hero-slider-{{ section.id }}"
+    data-autoplay="{{ section.settings.autoplay }}"
+    data-interval="{{ section.settings.autoplay_seconds | times: 1000 }}"
+    role="region"
+    aria-roledescription="{% if slide_count > 1 %}carousel{% else %}banner{% endif %}"
+    aria-label="Destacados Farmacias Dr. Chase"
+  >
+    <div class="dc-hero-track" data-dc-track>
+      {% for block in section.blocks %}
+        {%- liquid
+          assign text_color = 'var(--text, #222222)'
+          assign eyebrow_color = 'var(--muted, #6B7280)'
+          if block.settings.light_text
+            assign text_color = '#FFFFFF'
+            assign eyebrow_color = 'rgba(255, 255, 255, 0.88)'
+          endif
+          assign overlay_alpha = block.settings.bg_overlay_opacity | divided_by: 100.0
+        -%}
+
+        <div
+          id="dc-slide-{{ block.id }}"
+          class="dc-hero-slide"
+          {{ block.shopify_attributes }}
+          role="group"
+          aria-roledescription="slide"
+          aria-label="Slide {{ forloop.index }} de {{ slide_count }}"
+        >
+          {% if block.settings.bg_overlay_opacity > 0 %}
+            <div
+              class="dc-hero-slide__overlay"
+              aria-hidden="true"
+              style="background-color:{{ block.settings.bg_overlay_color | default: '#000000' }};opacity:{{ overlay_alpha }};"
+            ></div>
+          {% endif %}
+
+          <div class="page-width dc-hero-slide__content">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px;align-items:center;">
+              <div style="max-width:580px;">
+                {% if block.settings.eyebrow != blank %}
+                  <p style="margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:0.06em;color:{{ eyebrow_color }};text-transform:uppercase;">
+                    {{ block.settings.eyebrow }}
+                  </p>
+                {% endif %}
+
+                {% if forloop.first %}
+                  <h1 style="margin:0 0 16px;color:{{ text_color }};">{{ block.settings.heading }}</h1>
+                {% else %}
+                  <h2 class="h1" style="margin:0 0 16px;color:{{ text_color }};">{{ block.settings.heading }}</h2>
+                {% endif %}
+
+                {% if block.settings.description != blank %}
+                  <p style="margin:0 0 24px;font-size:17px;line-height:1.5;color:{{ text_color }};">
+                    {{ block.settings.description }}
+                  </p>
+                {% endif %}
+
+                <div style="display:flex;flex-wrap:wrap;gap:12px;">
+                  {% if block.settings.primary_label != blank %}
+                    <a
+                      href="{{ block.settings.primary_link | default: routes.all_products_collection_url }}"
+                      class="dc-btn"
+                      style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;"
+                    >
+                      {{ block.settings.primary_label }}
+                    </a>
+                  {% endif %}
+
+                  {% if block.settings.secondary_label != blank %}
+                    <a
+                      href="{{ block.settings.secondary_link | default: '#dr-chase-branches' }}"
+                      class="dc-btn dc-btn--secondary"
+                      style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;"
+                    >
+                      {{ block.settings.secondary_label }}
+                    </a>
+                  {% endif %}
+                </div>
+              </div>
+
+              {% if block.settings.image != blank or block.settings.show_cross_badge %}
+                <div style="display:flex;justify-content:center;align-items:center;">
+                  {% if block.settings.image != blank %}
+                    <img
+                      src="{{ block.settings.image | image_url: width: 960 }}"
+                      alt="{{ block.settings.image.alt | default: block.settings.heading | escape }}"
+                      width="960"
+                      height="640"
+                      loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                      {% if forloop.first %}fetchpriority="high"{% endif %}
+                      style="width:100%;max-width:520px;height:auto;border-radius:var(--card-radius,12px);object-fit:cover;"
+                    >
+                  {% elsif block.settings.show_cross_badge %}
+                    <div
+                      aria-hidden="true"
+                      style="width:180px;height:180px;border-radius:999px;background-color:var(--action,#D0090C);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 28px rgba(208,9,12,0.18);"
+                    >
+                      <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round">
+                        <path d="M12 5v14M5 12h14"></path>
+                      </svg>
+                    </div>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if slide_count > 1 %}
+      <button type="button" class="dc-hero-nav dc-hero-nav--prev" data-dc-prev aria-label="Slide anterior">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button type="button" class="dc-hero-nav dc-hero-nav--next" data-dc-next aria-label="Slide siguiente">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+
+      <div class="dc-hero-dots" role="tablist" aria-label="Seleccionar slide">
+        {% for block in section.blocks %}
+          <button
+            type="button"
+            class="dc-hero-dot"
+            data-dc-dot="{{ forloop.index0 }}"
+            aria-label="Ir al slide {{ forloop.index }}"
+            aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+          ></button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  {% if section.settings.show_trust_bar %}
+    <div style="background-color:#FFFFFF;border-top:1px solid var(--border,#E5E7EB);">
+      <div class="page-width" style="padding-top:14px;padding-bottom:14px;">
+        <ul style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 28px;font-size:14px;font-weight:500;color:var(--text,#222222);">
+          {% if section.settings.trust_1 != blank %}
+            <li>{{ section.settings.trust_1 }}</li>
+          {% endif %}
+          {% if section.settings.trust_2 != blank %}
+            <li aria-hidden="true" style="color:var(--border,#E5E7EB);">|</li>
+            <li>{{ section.settings.trust_2 }}</li>
+          {% endif %}
+          {% if section.settings.trust_3 != blank %}
+            <li aria-hidden="true" style="color:var(--border,#E5E7EB);">|</li>
+            <li>{{ section.settings.trust_3 }}</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+{% if slide_count > 1 %}
+<script>
+(function() {
+  var root = document.getElementById('dc-hero-slider-{{ section.id }}');
+  if (!root) return;
+  var track = root.querySelector('[data-dc-track]');
+  var prevBtn = root.querySelector('[data-dc-prev]');
+  var nextBtn = root.querySelector('[data-dc-next]');
+  var dots = Array.prototype.slice.call(root.querySelectorAll('[data-dc-dot]'));
+  var total = dots.length;
+  var index = 0;
+  var timer = null;
+  var autoplay = root.getAttribute('data-autoplay') === 'true';
+  var interval = parseInt(root.getAttribute('data-interval'), 10) || 6000;
+
+  function goTo(i) {
+    index = (i + total) % total;
+    track.style.transform = 'translateX(-' + (index * 100) + '%)';
+    dots.forEach(function(d, idx) {
+      d.setAttribute('aria-current', idx === index ? 'true' : 'false');
+    });
+  }
+
+  function start() {
+    if (!autoplay) return;
+    stop();
+    timer = setInterval(function() { goTo(index + 1); }, interval);
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', function() { goTo(index - 1); start(); });
+  if (nextBtn) nextBtn.addEventListener('click', function() { goTo(index + 1); start(); });
+  dots.forEach(function(d) {
+    d.addEventListener('click', function() {
+      goTo(parseInt(d.getAttribute('data-dc-dot'), 10));
+      start();
+    });
+  });
+
+  root.addEventListener('mouseenter', stop);
+  root.addEventListener('mouseleave', start);
+  root.addEventListener('focusin', stop);
+  root.addEventListener('focusout', start);
+
+  document.addEventListener('shopify:block:select', function(e) {
+    if (!root.contains(e.target)) return;
+    var slides = Array.prototype.slice.call(track.children);
+    var idx = slides.indexOf(e.target);
+    if (idx >= 0) { stop(); goTo(idx); }
+  });
+
+  start();
+})();
+</script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Hero / Slider Dr. Chase",
+  "settings": [
+    {
+      "type": "range",
+      "id": "padding_vertical",
+      "label": "Espaciado vertical del hero",
+      "min": 24,
+      "max": 96,
+      "step": 8,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Activar cambio automático (si hay 2 o más slides)",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_seconds",
+      "label": "Segundos entre slides",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "default": 6
+    },
+    {
+      "type": "header",
+      "content": "Barra de confianza"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_trust_bar",
+      "label": "Mostrar barra de confianza inferior",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "trust_1",
+      "label": "Pilar 1",
+      "default": "3 sucursales en Chillán y Concepción"
+    },
+    {
+      "type": "text",
+      "id": "trust_2",
+      "label": "Pilar 2",
+      "default": "Atención farmacéutica cercana"
+    },
+    {
+      "type": "text",
+      "id": "trust_3",
+      "label": "Pilar 3",
+      "default": "Consulta disponibilidad"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Fondo (Background)"
+        },
+        {
+          "type": "color",
+          "id": "bg_color",
+          "label": "Color de fondo",
+          "default": "#FEF2F2"
+        },
+        {
+          "type": "image_picker",
+          "id": "bg_image",
+          "label": "Imagen de fondo escritorio (1920 × 650 px)"
+        },
+        {
+          "type": "image_picker",
+          "id": "bg_image_mobile",
+          "label": "Imagen de fondo móvil (768 × 900 px)"
+        },
+        {
+          "type": "color",
+          "id": "bg_overlay_color",
+          "label": "Color de capa / overlay",
+          "default": "#000000"
+        },
+        {
+          "type": "range",
+          "id": "bg_overlay_opacity",
+          "label": "Opacidad del overlay",
+          "min": 0,
+          "max": 90,
+          "step": 5,
+          "unit": "%",
+          "default": 0
+        },
+        {
+          "type": "checkbox",
+          "id": "light_text",
+          "label": "Usar texto blanco (para fondos oscuros o rojos)",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "show_cross_badge",
+          "label": "Mostrar emblema de cruz (opcional, útil sin imagen de fondo)",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "Contenido"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Antetítulo",
+          "default": "FARMACIAS DR. CHASE"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Título",
+          "default": "Bienestar para toda tu familia."
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Descripción",
+          "default": "Encuentra lo que necesitas para tu cuidado diario."
+        },
+        {
+          "type": "text",
+          "id": "primary_label",
+          "label": "Texto botón principal",
+          "default": "Explorar categorías"
+        },
+        {
+          "type": "url",
+          "id": "primary_link",
+          "label": "Enlace botón principal"
+        },
+        {
+          "type": "text",
+          "id": "secondary_label",
+          "label": "Texto botón secundario",
+          "default": "Ver sucursales"
+        },
+        {
+          "type": "url",
+          "id": "secondary_link",
+          "label": "Enlace botón secundario"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Imagen lateral opcional"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero / Slider Dr. Chase",
+      "blocks": [
+        {
+          "type": "slide"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

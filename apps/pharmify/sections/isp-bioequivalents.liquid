@@ -1,36 +1,38 @@
 {% comment %}
   Sección Obligatoria de Medicamentos Bioequivalentes (Art. 87° F · RM 2271)
-  Consume el metafield de lista de productos `product.metafields.custom.bioequivalentes.value`
+  Alineada al Manual de Identidad Digital de Farmacias Dr. Chase (v1.0)
 {% endcomment %}
 
 {% assign bioeq_list = product.metafields.custom.bioequivalentes.value %}
 
 {% if bioeq_list != blank %}
-<section class="isp-bioequivalents" style="margin:28px 0;padding:20px;border:1px solid #fde047;background:#fefce8;border-radius:14px;">
-  <div class="page-width" style="max-width:1280px;margin:0 auto;">
-    <h2 style="margin:0 0 6px;font-size:18px;font-weight:800;color:#713f12;">
+<section class="isp-bioequivalents" style="margin:32px 0;padding:24px 0;background:var(--surface,#F7F8FA);border-top:1px solid var(--border,#E5E7EB);border-bottom:1px solid var(--border,#E5E7EB);">
+  <div class="page-width">
+    <h2 style="margin:0 0 6px;color:var(--text,#222222);">
       {{ section.settings.heading }}
     </h2>
-    <p style="margin:0 0 16px;font-size:13px;color:#854d0e;">
+    <p style="margin:0 0 20px;font-size:14px;color:var(--muted,#6B7280);">
       Alternativas con bioequivalencia demostrada en la misma dosis y forma farmacéutica (Art. 87° F, D.S. 466/1984).
     </p>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px;">
       {% for alt in bioeq_list %}
-        <a href="{{ alt.url }}" style="display:block;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px;text-decoration:none;color:#0f172a;">
+        <a href="{{ alt.url }}" class="dc-card" style="display:flex;flex-direction:column;padding:16px;text-decoration:none;color:var(--text,#222222);">
           {% if alt.featured_image %}
-            <img
-              src="{{ alt.featured_image | image_url: width: 320 }}"
-              alt="{{ alt.title | escape }}"
-              loading="lazy"
-              style="width:100%;height:140px;object-fit:contain;margin-bottom:8px;"
-            >
+            <div style="background:var(--surface,#F7F8FA);border-radius:var(--radius,8px);padding:12px;margin-bottom:12px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;">
+              <img
+                src="{{ alt.featured_image | image_url: width: 400 }}"
+                alt="{{ alt.title | escape }}"
+                loading="lazy"
+                style="width:100%;height:100%;object-fit:contain;"
+              >
+            </div>
           {% endif %}
-          <span style="display:inline-block;background:#fef9c3;color:#854d0e;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:6px;">
-            BIOEQUIVALENTE
+          <span class="dc-badge dc-badge--warning" style="align-self:flex-start;margin-bottom:8px;">
+            Bioequivalente
           </span>
-          <div style="font-weight:700;font-size:13px;line-height:1.3;">{{ alt.title }}</div>
-          <div style="margin-top:6px;font-weight:800;color:#0f766e;font-size:15px;">{{ alt.price | money }}</div>
+          <div style="font-weight:500;font-size:16px;line-height:1.35;color:var(--text,#222222);">{{ alt.title }}</div>
+          <div class="dc-price" style="margin-top:auto;padding-top:10px;font-size:18px;">{{ alt.price | money }}</div>
         </a>
       {% endfor %}
     </div>

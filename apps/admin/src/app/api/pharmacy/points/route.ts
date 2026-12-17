@@ -1,17 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchCustomerPointsByRut } from '@/lib/integrations/controlfarma';
+import { getCorsHeaders } from '@/lib/pharmacy-security';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
-};
-
-export async function OPTIONS() {
-  return new NextResponse(null, { status: 204, headers: corsHeaders });
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, {
+    status: 204,
+    headers: getCorsHeaders(request, 'GET, OPTIONS'),
+  });
 }
 
 export async function GET(request: NextRequest) {
+  const corsHeaders = getCorsHeaders(request, 'GET, OPTIONS');
   const rut = request.nextUrl.searchParams.get('rut');
+
   if (!rut || rut.trim().length < 7) {
     return NextResponse.json(
       { error: 'Debe proporcionar un RUT válido para consultar puntos.' },

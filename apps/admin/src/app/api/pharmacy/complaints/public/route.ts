@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { getCorsHeaders } from '@/lib/pharmacy-security';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
-};
-
-export async function OPTIONS() {
-  return new NextResponse(null, { status: 204, headers: corsHeaders });
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, {
+    status: 204,
+    headers: getCorsHeaders(request, 'GET, OPTIONS'),
+  });
 }
 
 /**
@@ -15,30 +14,42 @@ export async function OPTIONS() {
  * Permite búsqueda por texto y filtro por categoría sin exponer PII del reclamante.
  */
 export async function GET(request: NextRequest) {
-  const supabase = await createClient();
-  const q = request.nextUrl.searchParams.get('q')?.trim() || '';
-  const category = request.nextUrl.searchParams.get('category')?.trim() || '';
+  const corsHeaders = getCorsHeaders(request, 'GET, OPTIONS');
 
-  let query = supabase
-    .from('public_pharmacy_complaints')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(100);
+  try {
+    const supabase = createAdminClient();
+    const q = request.nextUrl.searchParams.get('q')?.trim() || '';
+    const category = request.nextUrl.searchParams.get('category')?.trim() || '';
 
-  if (category) {
-    query = query.eq('category', category);
-  }
-  if (q) {
-    query = query.or(`description.ilike.%${q}%,complaint_code.ilike.%${q}%`);
-  }
+    let query = supabase
+      .from('public_pharmacy_complaints')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(100);
 
-  const { data, error } = await query;
-  if (error) {
+    if (category) {
+      query = query.eq('category', category);
+    }
+    if (q) {
+      const safeQ = q.replace(/[%_,()]/g, ' ').trim();
+      if (safeQ) {
+        query = query.or(`description.ilike.%${safeQ}%,complaint_code.ilike.%${safeQ}%`);
+      }
+    }
+
+    const { data, error } = await query;
+    if (error) {
+      return NextResponse.json(
+        { error: 'No fue posible consultar los reclamos públicos.', details: error.message },
+        { status: 500, headers: corsHeaders }
+      );
+    }
+
+    return NextResponse.json({ complaints: data || [] }, { headers: corsHeaders });
+  } catch (err: any) {
     return NextResponse.json(
-      { error: 'No fue posible consultar los reclamos públicos.', details: error.message },
+      { error: err?.message || 'Error al consultar el libro de reclamos.' },
       { status: 500, headers: corsHeaders }
     );
   }
-
-  return NextResponse.json({ complaints: data || [] }, { headers: corsHeaders });
 }

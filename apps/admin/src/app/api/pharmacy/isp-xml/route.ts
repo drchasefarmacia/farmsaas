@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { requireStaffRole } from '@/lib/pharmacy-security';
 
 function escapeXml(value: unknown): string {
   return String(value ?? '')
@@ -12,16 +13,28 @@ function escapeXml(value: unknown): string {
 
 /**
  * Exportador XML estructurado para interoperabilidad con el ISP (RM 2271, Sección II.8).
+ * Restringido a personal QF/DT/admin autenticado.
  */
 export async function GET() {
-  const supabase = await createClient();
+  const auth = await requireStaffRole(['agency_admin', 'client_operator']);
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  const supabase = createAdminClient();
 
   const [{ data: branches }, { data: reviews }, { data: complaints }, { data: tempLogs }] =
     await Promise.all([
       supabase.from('pharmacy_branches').select('*'),
-      supabase.from('prescriptions_qf_review').select('id, branch_id, qf_status, prescription_format, reviewed_at, created_at').limit(500),
+      supabase
+        .from('prescriptions_qf_review')
+        .select('id, branch_id, qf_status, prescription_format, reviewed_at, created_at')
+        .limit(500),
       supabase.from('public_pharmacy_complaints').select('*').limit(500),
-      supabase.from('dispatch_temperature_logs').select('id, branch_id, checkpoint, temperature_c, humidity_pct, within_approved_range, recorded_at').limit(500),
+      supabase
+        .from('dispatch_temperature_logs')
+        .select('id, branch_id, checkpoint, temperature_c, humidity_pct, within_approved_range, recorded_at')
+        .limit(500),
     ]);
 
   const generatedAt = new Date().toISOString();

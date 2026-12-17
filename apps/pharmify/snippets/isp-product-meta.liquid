@@ -1,19 +1,7 @@
 {% comment %}
   Ficha Sanitaria Obligatoria Art. 87° K (RM 2271 ISP)
+  Alineada al Manual de Identidad Digital de Farmacias Dr. Chase (v1.0)
   Renderizar en la página de producto: {% render 'isp-product-meta', product: product %}
-  Metafields esperados en namespace `custom`:
-    - principio_activo (texto)
-    - forma_farmaceutica (texto)
-    - dosis (texto)
-    - condicion_venta (venta_directa | receta_simple | receta_retenida | receta_retenida_stock | receta_cheque)
-    - unidades_envase (número)
-    - unidad_fraccion (unit | 100g | 100ml)
-    - es_cenabast (boolean)
-    - es_bioequivalente (boolean)
-    - es_petitorio_minimo (boolean)
-    - estado_isp (AVAILABLE | AGOTADO | SOLO_VENTA_LOCAL | NO_DISPONIBLE)
-    - carta_desabastecimiento_url (url)
-    - folleto_paciente (texto multilínea - SOLO se muestra en venta_directa)
 {% endcomment %}
 
 {% assign dci = product.metafields.custom.principio_activo.value %}
@@ -30,47 +18,46 @@
 {% assign folleto = product.metafields.custom.folleto_paciente.value %}
 
 {% if dci != blank or es_cenabast or es_bioeq or es_petitorio %}
-<div class="isp-product-meta" style="margin:16px 0;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;font-size:13px;">
-  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
-    {% if es_cenabast %}
-      <span style="background:#dbeafe;color:#1d4ed8;padding:3px 10px;border-radius:999px;font-weight:700;font-size:11px;">
-        CONVENIO CENABAST
+<div class="isp-product-meta dc-card--surface" style="margin:16px 0;font-size:14px;">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+    {% if estado_isp == 'AVAILABLE' %}
+      <span class="dc-badge dc-badge--success">Disponible</span>
+    {% else %}
+      <span class="dc-badge dc-badge--danger">
+        {% if estado_isp == 'AGOTADO' %}Sin stock{% elsif estado_isp == 'SOLO_VENTA_LOCAL' %}Solo venta en local{% elsif estado_isp == 'NO_DISPONIBLE' %}No disponible{% endif %}
       </span>
+    {% endif %}
+    {% if condicion != 'venta_directa' %}
+      <span class="dc-badge dc-badge--neutral">Requiere receta</span>
     {% endif %}
     {% if es_bioeq %}
-      <span style="background:#fef9c3;color:#854d0e;padding:3px 10px;border-radius:999px;font-weight:700;font-size:11px;border:1px solid #fde047;">
-        BIOEQUIVALENTE
-      </span>
+      <span class="dc-badge dc-badge--warning">Bioequivalente</span>
+    {% endif %}
+    {% if es_cenabast %}
+      <span class="dc-badge dc-badge--neutral">Convenio CENABAST</span>
     {% endif %}
     {% if es_petitorio %}
-      <span style="background:#e2e8f0;color:#334155;padding:3px 10px;border-radius:999px;font-weight:600;font-size:11px;">
-        PETITORIO MÍNIMO
-      </span>
-    {% endif %}
-    {% if estado_isp != 'AVAILABLE' %}
-      <span style="background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:999px;font-weight:700;font-size:11px;">
-        {% if estado_isp == 'AGOTADO' %}AGOTADO{% elsif estado_isp == 'SOLO_VENTA_LOCAL' %}SOLO VENTA EN LOCAL{% elsif estado_isp == 'NO_DISPONIBLE' %}NO DISPONIBLE{% endif %}
-      </span>
+      <span class="dc-badge dc-badge--neutral">Petitorio mínimo</span>
     {% endif %}
   </div>
 
-  <dl style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:0;">
+  <dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 16px;margin:0;">
     {% if dci != blank %}
       <div>
-        <dt style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;">Principio activo (DCI)</dt>
-        <dd style="margin:2px 0 0;font-weight:700;color:#0f172a;">{{ dci }}</dd>
+        <dt style="font-size:12px;color:var(--muted,#6B7280);font-weight:600;">Principio activo (DCI)</dt>
+        <dd style="margin:2px 0 0;font-weight:600;color:var(--text,#222222);">{{ dci }}</dd>
       </div>
     {% endif %}
 
     <div>
-      <dt style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;">Condición de venta</dt>
-      <dd style="margin:2px 0 0;font-weight:700;color:#0f172a;">
+      <dt style="font-size:12px;color:var(--muted,#6B7280);font-weight:600;">Condición de venta</dt>
+      <dd style="margin:2px 0 0;font-weight:600;color:var(--text,#222222);">
         {% case condicion %}
-          {% when 'venta_directa' %}Venta Directa (sin receta)
-          {% when 'receta_simple' %}Venta bajo Receta Médica Simple
-          {% when 'receta_retenida' %}Venta bajo Receta Médica Retenida
-          {% when 'receta_retenida_stock' %}Receta Retenida con Control de Stock
-          {% when 'receta_cheque' %}Receta Cheque (Solo venta presencial)
+          {% when 'venta_directa' %}Venta directa (sin receta)
+          {% when 'receta_simple' %}Venta bajo receta médica simple
+          {% when 'receta_retenida' %}Venta bajo receta médica retenida
+          {% when 'receta_retenida_stock' %}Receta retenida con control de stock
+          {% when 'receta_cheque' %}Receta cheque (solo venta presencial)
           {% else %}{{ condicion }}
         {% endcase %}
       </dd>
@@ -78,8 +65,8 @@
 
     {% if forma != blank or dosis != blank %}
       <div>
-        <dt style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;">Forma farmacéutica y dosis</dt>
-        <dd style="margin:2px 0 0;color:#0f172a;">{{ forma }}{% if dosis != blank %} · {{ dosis }}{% endif %}</dd>
+        <dt style="font-size:12px;color:var(--muted,#6B7280);font-weight:600;">Forma farmacéutica y dosis</dt>
+        <dd style="margin:2px 0 0;color:var(--text,#222222);">{{ forma }}{% if dosis != blank %} · {{ dosis }}{% endif %}</dd>
       </div>
     {% endif %}
 
@@ -96,30 +83,30 @@
         {% assign etiqueta_fraccion = 'por 100 mL' %}
       {% endif %}
       <div>
-        <dt style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;">Precio fraccionado (Art. 87° K)</dt>
-        <dd style="margin:2px 0 0;font-weight:700;color:#0f766e;">${{ fraccionado }} CLP {{ etiqueta_fraccion }}</dd>
+        <dt style="font-size:12px;color:var(--muted,#6B7280);font-weight:600;">Precio fraccionado (Art. 87° K)</dt>
+        <dd class="dc-price" style="margin:2px 0 0;font-size:15px;">${{ fraccionado }} CLP {{ etiqueta_fraccion }}</dd>
       </div>
     {% endif %}
   </dl>
 
   {% if estado_isp == 'NO_DISPONIBLE' and carta_url != blank %}
-    <div style="margin-top:12px;">
-      <a href="{{ carta_url }}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 12px;background:#0f172a;color:#fff;border-radius:8px;font-weight:600;font-size:12px;text-decoration:none;">
-        VER CARTAS DE DESABASTECIMIENTO
+    <div style="margin-top:14px;">
+      <a href="{{ carta_url }}" target="_blank" rel="noopener noreferrer" class="dc-btn dc-btn--secondary" style="display:inline-flex;align-items:center;text-decoration:none;">
+        Ver cartas de desabastecimiento
       </a>
     </div>
   {% endif %}
 
   {% if condicion == 'receta_cheque' %}
-    <div style="margin-top:12px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b;font-size:12px;">
-      <strong>SOLO VENTA EN LOCAL:</strong> Los medicamentos con Receta Cheque no están autorizados para venta electrónica (Art. 87° E).
+    <div class="dc-alert dc-alert--danger" style="margin-top:14px;">
+      <strong>Solo venta en local:</strong> Los medicamentos con Receta Cheque no están autorizados para venta electrónica (Art. 87° E).
     </div>
   {% elsif condicion != 'venta_directa' %}
-    <div style="margin-top:12px;padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;color:#1e3a8a;font-size:12px;">
+    <div class="dc-alert dc-alert--warning" style="margin-top:14px;">
       <strong>Requiere receta médica y retiro en sucursal autorizada:</strong> Sube tu receta para revisión del Químico Farmacéutico antes del pago. Se verificará identidad y mayoría de edad al retirar.
-      <div style="margin-top:8px;">
-        <a href="#isp-prescription-form" style="display:inline-block;padding:8px 14px;background:#0f766e;color:#fff;border-radius:8px;font-weight:700;text-decoration:none;">
-          Solicitar con Receta (Revisión QF)
+      <div style="margin-top:12px;">
+        <a href="#isp-prescription-form" class="dc-btn" style="display:inline-flex;align-items:center;text-decoration:none;">
+          Solicitar con receta (revisión QF)
         </a>
       </div>
     </div>
@@ -129,9 +116,9 @@
     Sección I.3.4 RM 2271: Información de posología y advertencias SOLO en medicamentos de venta directa.
   {% endcomment %}
   {% if condicion == 'venta_directa' and folleto != blank %}
-    <details style="margin-top:12px;border-top:1px solid #e2e8f0;padding-top:10px;">
-      <summary style="cursor:pointer;font-weight:700;color:#0f172a;">Posología y advertencias de uso (Venta Directa)</summary>
-      <div style="margin-top:8px;color:#334155;white-space:pre-line;font-size:12px;">{{ folleto }}</div>
+    <details style="margin-top:14px;border-top:1px solid var(--border,#E5E7EB);padding-top:12px;">
+      <summary style="cursor:pointer;font-weight:600;color:var(--text,#222222);padding:4px 0;">Posología y advertencias de uso (Venta directa)</summary>
+      <div style="margin-top:8px;color:var(--text,#222222);white-space:pre-line;font-size:14px;line-height:1.5;">{{ folleto }}</div>
     </details>
   {% endif %}
 </div>

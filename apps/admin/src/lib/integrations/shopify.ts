@@ -1,9 +1,6 @@
 /**
- * Conector Shopify Admin API para flujo de medicamentos con receta:
- * 1. Cliente sube receta en formulario privado (sin pagar aún).
- * 2. QF revisa y aprueba en el SaaS Next.js.
- * 3. Al aprobar, este conector genera un Draft Order en Shopify con link de pago
- *    y retiro exclusivo en la sucursal autorizada seleccionada.
+ * Conector Shopify Admin API (soporta Dev Dashboard Client Credentials Grant 2026
+ * y token estático SHOPIFY_ADMIN_ACCESS_TOKEN como fallback).
  */
 
 export interface DraftOrderRequest {
@@ -26,13 +23,47 @@ export interface DraftOrderResult {
   mode: 'live_shopify' | 'mock_sandbox';
 }
 
+export async function getShopifyAdminAccessToken(): Promise<{
+  shopDomain: string;
+  accessToken: string;
+} | null> {
+  const shopDomain = process.env.SHOPIFY_STORE_DOMAIN?.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  if (!shopDomain) return null;
+
+  if (process.env.SHOPIFY_ADMIN_ACCESS_TOKEN) {
+    return { shopDomain, accessToken: process.env.SHOPIFY_ADMIN_ACCESS_TOKEN };
+  }
+
+  const clientId = process.env.SHOPIFY_CLIENT_ID;
+  const clientSecret = process.env.SHOPIFY_CLIENT_SECRET;
+  if (!clientId || !clientSecret) return null;
+
+  const tokenRes = await fetch(`https://${shopDomain}/admin/oauth/access_token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'client_credentials',
+      client_id: clientId,
+      client_secret: clientSecret,
+    }),
+    cache: 'no-store',
+  });
+
+  if (!tokenRes.ok) {
+    const errText = await tokenRes.text();
+    throw new Error(`Shopify Client Credentials error (${tokenRes.status}): ${errText}`);
+  }
+
+  const tokenData = await tokenRes.json();
+  return { shopDomain, accessToken: String(tokenData.access_token) };
+}
+
 export async function createApprovedPrescriptionDraftOrder(
   input: DraftOrderRequest
 ): Promise<DraftOrderResult> {
-  const shopDomain = process.env.SHOPIFY_STORE_DOMAIN;
-  const adminToken = process.env.SHOPIFY_ADMIN_ACCESS_TOKEN;
+  const auth = await getShopifyAdminAccessToken();
 
-  if (!shopDomain || !adminToken) {
+  if (!auth) {
     const mockId = `DRAFT-RX-${Date.now()}`;
     return {
       draftOrderId: mockId,
@@ -41,11 +72,11 @@ export async function createApprovedPrescriptionDraftOrder(
     };
   }
 
-  const res = await fetch(`https://${shopDomain}/admin/api/2025-01/draft_orders.json`, {
+  const res = await fetch(`https://${auth.shopDomain}/admin/api/2025-01/draft_orders.json`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-Shopify-Access-Token': adminToken,
+      'X-Shopify-Access-Token': auth.accessToken,
     },
     body: JSON.stringify({
       draft_order: {

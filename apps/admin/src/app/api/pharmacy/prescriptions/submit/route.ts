@@ -1,30 +1,49 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { getCorsHeaders } from '@/lib/pharmacy-security';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-};
+const ALLOWED_EXTENSIONS = new Set(['pdf', 'jpg', 'jpeg', 'png', 'webp']);
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
 
-export async function OPTIONS() {
-  return new NextResponse(null, { status: 204, headers: corsHeaders });
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, {
+    status: 204,
+    headers: getCorsHeaders(request, 'POST, OPTIONS'),
+  });
 }
 
 export async function POST(request: NextRequest) {
+  const corsHeaders = getCorsHeaders(request, 'POST, OPTIONS');
+
   try {
     const formData = await request.formData();
+    const buyerFullName = String(formData.get('buyer_full_name') || '').trim();
     const buyerRut = String(formData.get('buyer_rut') || '').trim();
     const buyerBirthDateStr = String(formData.get('buyer_birth_date') || '').trim();
     const buyerEmail = String(formData.get('buyer_email') || '').trim();
     const buyerPhone = String(formData.get('buyer_phone') || '').trim();
-    const branchCode = String(formData.get('branch_code') || 'SUC-01').trim();
+    const branchCode = String(formData.get('branch_code') || '').trim();
     const productTitle = String(formData.get('product_title') || 'Medicamento con receta').trim();
     const file = formData.get('prescription_file') as File | null;
 
-    if (!buyerRut || !buyerBirthDateStr || !buyerEmail || !buyerPhone || !file) {
+    if (!buyerRut || !buyerBirthDateStr || !buyerEmail || !buyerPhone || !branchCode || !file) {
       return NextResponse.json(
         { error: 'Faltan campos obligatorios o el archivo de receta médica.' },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+
+    // Validación de archivo (tipo y tamaño máximo 10 MB)
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!ALLOWED_EXTENSIONS.has(ext)) {
+      return NextResponse.json(
+        { error: 'Formato no permitido. Adjunta la receta en PDF, JPG, PNG o WEBP.' },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+    if (file.size <= 0 || file.size > MAX_FILE_BYTES) {
+      return NextResponse.json(
+        { error: 'El archivo de receta debe pesar máximo 10 MB.' },
         { status: 400, headers: corsHeaders }
       );
     }
@@ -42,18 +61,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabase = await createClient();
+    const supabase = createAdminClient();
 
-    // Resolver sucursal por código
-    const { data: branch } = await supabase
+    // Resolver sucursal autorizada por código (obligatorio)
+    const { data: branch, error: branchErr } = await supabase
       .from('pharmacy_branches')
       .select('id, code, name')
       .eq('code', branchCode)
+      .eq('is_active', true)
       .maybeSingle();
 
+    if (branchErr || !branch) {
+      return NextResponse.json(
+        { error: `La sucursal seleccionada (${branchCode}) no está disponible.` },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+
     // Subir receta al bucket privado `prescriptions`
-    const ext = (file.name.split('.').pop() || 'pdf').toLowerCase();
-    const safePath = `${branchCode}/${Date.now()}-${buyerRut.replace(/[^0-9kK]/g, '')}.${ext}`;
+    const safeRut = buyerRut.replace(/[^0-9kK]/g, '') || 'rut';
+    const safePath = `${branch.code}/${Date.now()}-${safeRut}.${ext}`;
     const arrayBuffer = await file.arrayBuffer();
 
     const { error: uploadError } = await supabase.storage
@@ -76,8 +103,8 @@ export async function POST(request: NextRequest) {
       .from('pharmacy_orders')
       .insert({
         order_number: orderNumber,
-        branch_id: branch?.id,
-        buyer_full_name: buyerEmail,
+        branch_id: branch.id,
+        buyer_full_name: buyerFullName || buyerEmail,
         buyer_rut: buyerRut,
         buyer_birth_date: buyerBirthDateStr,
         is_adult_verified: true,
@@ -102,7 +129,7 @@ export async function POST(request: NextRequest) {
       .from('prescriptions_qf_review')
       .insert({
         order_id: order.id,
-        branch_id: branch?.id,
+        branch_id: branch.id,
         buyer_rut: buyerRut,
         prescription_format: ext === 'pdf' ? 'electronica' : 'digitalizada',
         encrypted_file_path: safePath,

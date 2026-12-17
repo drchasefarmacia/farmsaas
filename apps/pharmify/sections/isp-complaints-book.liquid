@@ -1,46 +1,41 @@
 {% comment %}
   Libro de Reclamos Electrónico ISP (RM 2271 Secciones I.2.5 y II.2)
-  - Ingreso con Nombre, RUT, correo, teléfono, categoría y descripción
-  - Vista pública anonimizada con buscador por texto y categoría
+  Alineado al Manual de Identidad Digital de Farmacias Dr. Chase (v1.0)
 {% endcomment %}
 
-<section id="isp-complaints-book" style="max-width:960px;margin:32px auto;padding:24px;border:1px solid #cbd5e1;border-radius:16px;background:#fff;">
-  <h2 style="margin:0 0 6px;font-size:22px;font-weight:800;color:#0f172a;">Libro de Reclamos Electrónico</h2>
-  <p style="margin:0 0 20px;font-size:13px;color:#475569;">
+<section id="isp-complaints-book" class="dc-card" style="max-width:960px;margin:32px auto;">
+  <h2 style="margin:0 0 8px;color:var(--text,#222222);">Libro de Reclamos Electrónico</h2>
+  <p style="margin:0 0 24px;font-size:15px;color:var(--muted,#6B7280);">
     Conforme a la Resolución RM 2271 del ISP, todo reclamo ingresado queda disponible de forma pública y anonimizada (resguardando los datos personales del reclamante).
   </p>
 
-  <form id="isp-complaint-form" style="display:grid;gap:12px;padding-bottom:24px;border-bottom:1px solid #e2e8f0;margin-bottom:24px;">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-      <input type="text" name="complainant_full_name" required placeholder="Nombre completo *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
-      <input type="text" name="complainant_rut" required placeholder="RUT (ej. 12.345.678-9) *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
+  <form id="isp-complaint-form" style="display:grid;gap:16px;padding-bottom:24px;border-bottom:1px solid var(--border,#E5E7EB);margin-bottom:24px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+      <div>
+        <label for="isp-c-name" class="dc-label">Nombre completo *</label>
+        <input id="isp-c-name" type="text" name="complainant_full_name" required placeholder="Nombre y apellido" class="dc-input" style="width:100%;padding:0 14px;">
+      </div>
+      <div>
+        <label for="isp-c-rut" class="dc-label">RUT *</label>
+        <input id="isp-c-rut" type="text" name="complainant_rut" required placeholder="12.345.678-9" class="dc-input" style="width:100%;padding:0 14px;">
+      </div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-      <input type="email" name="complainant_email" required placeholder="Correo electrónico *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
-      <input type="tel" name="complainant_phone" required placeholder="Teléfono *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
-    </div>
-    <select name="category" required style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#fff;">
-      <option value="">Selecciona tipo de reclamo *</option>
-      <option value="problemas_compra">Problemas de compra</option>
-      <option value="problemas_despacho">Problemas de despacho</option>
-      <option value="stock_medicamentos">Stock de medicamentos</option>
-      <option value="producto_faltante">Producto faltante</option>
-      <option value="sin_bioequivalente">Sin bioequivalente</option>
-      <option value="otro">Otro</option>
-    </select>
-    <textarea name="description" required rows="3" placeholder="Describe detalladamente tu reclamo o sugerencia *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;"></textarea>
-    <button type="submit" style="padding:12px 18px;background:#0f172a;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;justify-self:start;">
-      Ingresar Reclamo
-    </button>
-    <div id="isp-complaint-msg" style="display:none;padding:10px;border-radius:8px;font-size:13px;"></div>
-  </form>
 
-  <div>
-    <h3 style="margin:0 0 12px;font-size:16px;font-weight:700;color:#0f172a;">Consulta Pública de Reclamos (Anonimizada)</h3>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-      <input id="isp-complaint-q" type="text" placeholder="Buscar por código o palabra clave..." style="flex:1;min-width:200px;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
-      <select id="isp-complaint-cat" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff;">
-        <option value="">Todas las categorías</option>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+      <div>
+        <label for="isp-c-email" class="dc-label">Correo electrónico *</label>
+        <input id="isp-c-email" type="email" name="complainant_email" required placeholder="nombre@correo.cl" class="dc-input" style="width:100%;padding:0 14px;">
+      </div>
+      <div>
+        <label for="isp-c-phone" class="dc-label">Teléfono *</label>
+        <input id="isp-c-phone" type="tel" name="complainant_phone" required placeholder="+56 9 1234 5678" class="dc-input" style="width:100%;padding:0 14px;">
+      </div>
+    </div>
+
+    <div>
+      <label for="isp-c-cat" class="dc-label">Tipo de reclamo *</label>
+      <select id="isp-c-cat" name="category" required class="dc-select" style="width:100%;padding:0 14px;">
+        <option value="">Selecciona tipo de reclamo</option>
         <option value="problemas_compra">Problemas de compra</option>
         <option value="problemas_despacho">Problemas de despacho</option>
         <option value="stock_medicamentos">Stock de medicamentos</option>
@@ -48,11 +43,43 @@
         <option value="sin_bioequivalente">Sin bioequivalente</option>
         <option value="otro">Otro</option>
       </select>
-      <button id="isp-complaint-search-btn" type="button" style="padding:9px 14px;background:#0f766e;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;">
+    </div>
+
+    <div>
+      <label for="isp-c-desc" class="dc-label">Descripción del reclamo o sugerencia *</label>
+      <textarea id="isp-c-desc" name="description" required rows="3" placeholder="Describe detalladamente tu reclamo o sugerencia" class="dc-textarea" style="width:100%;"></textarea>
+    </div>
+
+    <button type="submit" class="dc-btn" style="cursor:pointer;justify-self:start;">
+      Ingresar reclamo
+    </button>
+    <div id="isp-complaint-msg" role="status" aria-live="polite" class="dc-alert" style="display:none;"></div>
+  </form>
+
+  <div>
+    <h3 style="margin:0 0 14px;color:var(--text,#222222);">Consulta pública de reclamos (anonimizada)</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px;align-items:end;">
+      <div style="flex:1;min-width:220px;">
+        <label for="isp-complaint-q" class="dc-label">Buscar por código o palabra clave</label>
+        <input id="isp-complaint-q" type="text" placeholder="Ej. REC-001" class="dc-input" style="width:100%;padding:0 14px;">
+      </div>
+      <div style="min-width:200px;">
+        <label for="isp-complaint-cat" class="dc-label">Categoría</label>
+        <select id="isp-complaint-cat" class="dc-select" style="width:100%;padding:0 14px;">
+          <option value="">Todas las categorías</option>
+          <option value="problemas_compra">Problemas de compra</option>
+          <option value="problemas_despacho">Problemas de despacho</option>
+          <option value="stock_medicamentos">Stock de medicamentos</option>
+          <option value="producto_faltante">Producto faltante</option>
+          <option value="sin_bioequivalente">Sin bioequivalente</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+      <button id="isp-complaint-search-btn" type="button" class="dc-btn dc-btn--secondary" style="cursor:pointer;">
         Buscar
       </button>
     </div>
-    <div id="isp-complaints-list" style="display:grid;gap:10px;font-size:13px;color:#334155;"></div>
+    <div id="isp-complaints-list" style="display:grid;gap:12px;font-size:14px;color:var(--text,#222222);"></div>
   </div>
 </section>
 
@@ -68,7 +95,7 @@
 
   async function loadPublic() {
     if (!apiBase) {
-      listEl.innerHTML = '<p style="color:#64748b;">Configura la URL del SaaS Farmacéutico en el editor de temas para activar el libro de reclamos.</p>';
+      listEl.innerHTML = '<p style="color:var(--muted,#6B7280);">Configura la URL del SaaS Farmacéutico en el editor de temas para activar el libro de reclamos.</p>';
       return;
     }
     const params = new URLSearchParams();
@@ -80,21 +107,29 @@
       const data = await res.json();
       const items = data.complaints || [];
       if (items.length === 0) {
-        listEl.innerHTML = '<p style="color:#64748b;">No se encontraron reclamos con los filtros actuales.</p>';
+        listEl.innerHTML = '<p style="color:var(--muted,#6B7280);">No se encontraron reclamos con los filtros actuales.</p>';
         return;
       }
+      function esc(v) {
+        return String(v == null ? '' : v)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
       listEl.innerHTML = items.map(function(c) {
-        return '<div style="padding:12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;">' +
-          '<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">' +
-          '<strong>' + c.complaint_code + ' · ' + c.category + '</strong>' +
-          '<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e2e8f0;">' + c.status + '</span>' +
+        return '<div class="dc-card--surface" style="padding:16px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
+          '<strong style="color:var(--text,#222222);">' + esc(c.complaint_code) + ' · ' + esc(c.category) + '</strong>' +
+          '<span class="dc-badge dc-badge--neutral">' + esc(c.status) + '</span>' +
           '</div>' +
-          '<p style="margin:4px 0;">' + c.description + '</p>' +
-          (c.dt_resolution_text ? '<p style="margin:6px 0 0;color:#065f46;font-size:12px;"><strong>Respuesta DT:</strong> ' + c.dt_resolution_text + '</p>' : '') +
+          '<p style="margin:4px 0;color:var(--text,#222222);">' + esc(c.description) + '</p>' +
+          (c.dt_resolution_text ? '<p style="margin:8px 0 0;color:var(--success,#166534);font-size:13px;"><strong>Respuesta DT:</strong> ' + esc(c.dt_resolution_text) + '</p>' : '') +
           '</div>';
       }).join('');
     } catch (e) {
-      listEl.innerHTML = '<p style="color:#991b1b;">Error al cargar reclamos públicos.</p>';
+      listEl.innerHTML = '<p style="color:var(--action,#D0090C);">Error al cargar reclamos públicos.</p>';
     }
   }
 
@@ -104,7 +139,7 @@
       e.preventDefault();
       const payload = Object.fromEntries(new FormData(form).entries());
       msg.style.display = 'block';
-      msg.style.background = '#f1f5f9';
+      msg.className = 'dc-alert dc-alert--info';
       msg.textContent = 'Registrando reclamo...';
       try {
         const res = await fetch(apiBase + '/api/pharmacy/complaints/submit', {
@@ -114,14 +149,12 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Error al registrar reclamo.');
-        msg.style.background = '#ecfdf5';
-        msg.style.color = '#065f46';
+        msg.className = 'dc-alert dc-alert--success';
         msg.textContent = 'Reclamo registrado con código: ' + data.complaint_code;
         form.reset();
         loadPublic();
       } catch (err) {
-        msg.style.background = '#fef2f2';
-        msg.style.color = '#991b1b';
+        msg.className = 'dc-alert dc-alert--danger';
         msg.textContent = err.message;
       }
     });

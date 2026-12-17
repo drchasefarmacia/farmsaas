@@ -1,17 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { getCorsHeaders } from '@/lib/pharmacy-security';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-};
-
-export async function OPTIONS() {
-  return new NextResponse(null, { status: 204, headers: corsHeaders });
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, {
+    status: 204,
+    headers: getCorsHeaders(request, 'POST, OPTIONS'),
+  });
 }
 
 export async function POST(request: NextRequest) {
+  const corsHeaders = getCorsHeaders(request, 'POST, OPTIONS');
+
   try {
     const body = await request.json();
     const {
@@ -43,18 +43,18 @@ export async function POST(request: NextRequest) {
     const randPart = Math.floor(1000 + Math.random() * 9000);
     const complaint_code = `REC-${datePart}-${randPart}`;
 
-    const supabase = await createClient();
+    const supabase = createAdminClient();
     const { data, error } = await supabase
       .from('pharmacy_complaints')
       .insert({
         complaint_code,
         branch_id: branch_id || null,
-        complainant_full_name,
-        complainant_rut,
-        complainant_email,
-        complainant_phone,
-        category,
-        description,
+        complainant_full_name: String(complainant_full_name).trim(),
+        complainant_rut: String(complainant_rut).trim(),
+        complainant_email: String(complainant_email).trim(),
+        complainant_phone: String(complainant_phone).trim(),
+        category: String(category).trim(),
+        description: String(description).trim(),
         status: 'ingresado',
       })
       .select('id, complaint_code, status, created_at')

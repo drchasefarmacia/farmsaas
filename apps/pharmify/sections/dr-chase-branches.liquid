@@ -1,0 +1,191 @@
+{% comment %}
+  Sección de Sucursales — Farmacias Dr. Chase (Manual de Identidad Digital pág. 15)
+  Muestra las 3 sucursales oficiales en Chillán y Concepción con estructura común
+  para página de sucursales, home y referencia de retiro.
+{% endcomment %}
+
+<section id="dr-chase-branches" class="dc-branches" style="padding:48px 0;background-color:#FFFFFF;">
+  <div class="page-width">
+    <div style="margin-bottom:24px;">
+      <h2 style="margin:0 0 8px;color:var(--text,#222222);">{{ section.settings.heading }}</h2>
+      {% if section.settings.subheading != blank %}
+        <p style="margin:0;color:var(--muted,#6B7280);font-size:16px;max-width:720px;">
+          {{ section.settings.subheading }}
+        </p>
+      {% endif %}
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;">
+      {% for block in section.blocks %}
+        <article class="dc-card--surface" {{ block.shopify_attributes }} style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:999px;background-color:var(--action,#D0090C);color:#FFFFFF;flex-shrink:0;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </span>
+            <h3 style="margin:0;font-size:20px;font-weight:600;color:var(--text,#222222);">
+              {{ block.settings.name }}
+            </h3>
+          </div>
+
+          <div style="color:var(--text,#222222);font-size:15px;line-height:1.5;">
+            <div style="font-weight:600;">{{ block.settings.address }}</div>
+            <div style="color:var(--muted,#6B7280);">{{ block.settings.city_region }}</div>
+          </div>
+
+          {% if block.settings.hours != blank or block.settings.phone != blank %}
+            <div style="font-size:14px;color:var(--muted,#6B7280);border-top:1px solid var(--border,#E5E7EB);padding-top:10px;display:grid;gap:4px;">
+              {% if block.settings.hours != blank %}
+                <div><strong style="color:var(--text,#222222);">Horario:</strong> {{ block.settings.hours }}</div>
+              {% endif %}
+              {% if block.settings.phone != blank %}
+                <div>
+                  <strong style="color:var(--text,#222222);">Teléfono:</strong>
+                  <a href="tel:{{ block.settings.phone | remove: ' ' }}" class="dc-link">{{ block.settings.phone }}</a>
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          {% if block.settings.map_url != blank %}
+            <div style="margin-top:auto;padding-top:8px;">
+              <a
+                href="{{ block.settings.map_url }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="dc-btn dc-btn--secondary"
+                style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;"
+              >
+                Cómo llegar
+              </a>
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+
+    {% if section.settings.show_availability_note %}
+      <div class="dc-card" style="margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <span style="font-size:14px;font-weight:600;color:var(--text,#222222);margin-right:4px;">Estados de disponibilidad:</span>
+          <span class="dc-badge dc-badge--success">Disponible</span>
+          <span class="dc-badge dc-badge--neutral">Sin stock</span>
+          <span class="dc-badge dc-badge--warning">Por confirmar</span>
+        </div>
+        <p style="margin:0;font-size:14px;color:var(--muted,#6B7280);">
+          {{ section.settings.availability_note }}
+        </p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Sucursales Dr. Chase",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Título",
+      "default": "Cada vez más cerca de ti."
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subtítulo",
+      "default": "Encuentra nuestras 3 sucursales autorizadas en Chillán y Concepción."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_availability_note",
+      "label": "Mostrar leyenda de estados de disponibilidad",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "availability_note",
+      "label": "Nota de disponibilidad",
+      "default": "La disponibilidad de retiro y stock está sujeta a validación del sistema de inventario de cada sucursal."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "branch",
+      "name": "Sucursal",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Nombre de la sucursal",
+          "default": "Chillán Centro"
+        },
+        {
+          "type": "text",
+          "id": "address",
+          "label": "Dirección",
+          "default": "Constitución 810"
+        },
+        {
+          "type": "text",
+          "id": "city_region",
+          "label": "Comuna y Región",
+          "default": "Chillán · Región de Ñuble"
+        },
+        {
+          "type": "text",
+          "id": "hours",
+          "label": "Horario de atención",
+          "default": "Lunes a Sábado"
+        },
+        {
+          "type": "text",
+          "id": "phone",
+          "label": "Teléfono"
+        },
+        {
+          "type": "url",
+          "id": "map_url",
+          "label": "Enlace a Google Maps"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sucursales Dr. Chase",
+      "blocks": [
+        {
+          "type": "branch",
+          "settings": {
+            "name": "Chillán Centro",
+            "address": "Constitución 810",
+            "city_region": "Chillán · Región de Ñuble",
+            "map_url": "https://maps.google.com/?q=Constitucion+810,+Chillan,+Chile"
+          }
+        },
+        {
+          "type": "branch",
+          "settings": {
+            "name": "Chillán · Alonso de Ercilla",
+            "address": "Alonso de Ercilla 4980",
+            "city_region": "Chillán · Región de Ñuble",
+            "map_url": "https://maps.google.com/?q=Alonso+de+Ercilla+4980,+Chillan,+Chile"
+          }
+        },
+        {
+          "type": "branch",
+          "settings": {
+            "name": "Concepción",
+            "address": "Av. Ramón Carrasco 684",
+            "city_region": "Concepción · Región del Biobío",
+            "map_url": "https://maps.google.com/?q=Av+Ramon+Carrasco+684,+Concepcion,+Chile"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
