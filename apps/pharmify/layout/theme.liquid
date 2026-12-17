@@ -290,6 +290,18 @@
       document.documentElement.classList.add('shopify-design-mode');
     }    
     </script>
+    {%- if settings.cmp_enabled and settings.cmp_tenant_slug != blank -%}
+      {%- assign cmp_base = settings.cmp_api_url | default: 'https://farmsaas-delta.vercel.app' -%}
+      <script
+        src="{{ cmp_base }}/widget.js"
+        data-tenant="{{ settings.cmp_tenant_slug | escape }}"
+        data-api="{{ cmp_base }}"
+        data-color="#D0090C"
+        data-privacy-url="{{ routes.root_url }}pages/politica-de-privacidad"
+        data-name="{{ shop.name | escape }}"
+        defer>
+      </script>
+    {%- endif -%}
   </head>
 
   <body id="{{ page_title | handle }}" class="gradient {% if settings.preloader_enable %}preloader-overflow{% endif %}">

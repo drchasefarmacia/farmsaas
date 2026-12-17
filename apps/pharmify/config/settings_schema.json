@@ -1510,5 +1510,28 @@
         "default": "Calculating..."
       }
     ]
+  },
+  {
+    "name": "Privacidad Ley 21.719",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "cmp_enabled",
+        "label": "Activar banner de cookies y widget ARSOP+",
+        "default": false
+      },
+      {
+        "type": "text",
+        "id": "cmp_tenant_slug",
+        "label": "Slug del tenant en el SaaS",
+        "info": "Se obtiene en el panel farmsaas-delta.vercel.app → Clientes."
+      },
+      {
+        "type": "text",
+        "id": "cmp_api_url",
+        "label": "URL del SaaS de privacidad",
+        "default": "https://farmsaas-delta.vercel.app"
+      }
+    ]
   }
 ]

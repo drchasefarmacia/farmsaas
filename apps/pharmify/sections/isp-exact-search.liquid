@@ -1,0 +1,127 @@
+{% comment %}
+  Buscador Exacto de Medicamentos ISP (Sección I.3.1 RM 2271)
+  Consulta /api/pharmacy/search?q=...:
+  - Prioriza medicamentos bioequivalentes
+  - Excluye asociaciones cuando se busca monodroga
+  - Muestra principio activo (DCI), condición de venta y precio fraccionado
+{% endcomment %}
+
+<section id="isp-exact-search-{{ section.id }}" style="padding:36px 0;background:var(--surface,#F7F8FA);border-top:1px solid var(--border,#E5E7EB);border-bottom:1px solid var(--border,#E5E7EB);">
+  <div class="page-width">
+    <h2 style="margin:0 0 6px;color:var(--text,#222222);">{{ section.settings.heading }}</h2>
+    <p style="margin:0 0 18px;font-size:14px;color:var(--muted,#6B7280);">
+      Busca por principio activo (DCI), nombre o dosis. Los bioequivalentes se muestran primero y se excluyen asociaciones cuando buscas una monodroga (RM 2271 ISP).
+    </p>
+
+    <form data-dc-search-form style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:20px;">
+      <div style="flex:1;min-width:240px;">
+        <label for="isp-q-{{ section.id }}" class="dc-label">Principio activo o medicamento</label>
+        <input id="isp-q-{{ section.id }}" type="search" required minlength="2" placeholder="Ej. Paracetamol 500 o Cefuroxima" class="dc-input" style="width:100%;padding:0 14px;" data-dc-input>
+      </div>
+      <button type="submit" class="dc-btn" style="cursor:pointer;">Buscar exacto</button>
+    </form>
+
+    <div data-dc-search-status role="status" aria-live="polite" style="display:none;margin-bottom:14px;" class="dc-alert dc-alert--info"></div>
+    <div data-dc-search-results style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;"></div>
+  </div>
+</section>
+
+<script>
+(function() {
+  var root = document.getElementById('isp-exact-search-{{ section.id }}');
+  if (!root) return;
+  var apiBase = ({{ section.settings.saas_api_url | default: 'https://farmsaas-delta.vercel.app' | json }} || '').replace(/\/$/, '');
+  var form = root.querySelector('[data-dc-search-form]');
+  var input = root.querySelector('[data-dc-input]');
+  var statusEl = root.querySelector('[data-dc-search-status]');
+  var resultsEl = root.querySelector('[data-dc-search-results]');
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function clp(v) {
+    if (v == null) return '';
+    return '$' + Math.round(Number(v)).toLocaleString('es-CL');
+  }
+
+  function condLabel(c) {
+    if (c === 'venta_directa') return 'Venta directa';
+    if (c === 'receta_simple') return 'Receta simple';
+    if (c === 'receta_retenida') return 'Receta retenida';
+    if (c === 'receta_retenida_stock') return 'Receta retenida c/ stock';
+    if (c === 'receta_cheque') return 'Receta cheque (solo local)';
+    return c || '';
+  }
+
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var q = input.value.trim();
+    if (q.length < 2) return;
+    statusEl.style.display = 'block';
+    statusEl.className = 'dc-alert dc-alert--info';
+    statusEl.textContent = 'Buscando coincidencias exactas...';
+    resultsEl.innerHTML = '';
+
+    try {
+      var res = await fetch(apiBase + '/api/pharmacy/search?q=' + encodeURIComponent(q));
+      var data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'No fue posible realizar la búsqueda.');
+      var items = data.results || [];
+      if (items.length === 0) {
+        statusEl.className = 'dc-alert dc-alert--warning';
+        statusEl.innerHTML = 'No encontramos coincidencias exactas en el catálogo ISP para <strong>' + esc(q) + '</strong>. <a class="dc-link" href="/search?q=' + encodeURIComponent(q) + '">Buscar en toda la tienda</a>.';
+        return;
+      }
+      statusEl.style.display = 'none';
+      resultsEl.innerHTML = items.map(function(p) {
+        var badges = '';
+        if (p.isBioequivalent) badges += '<span class="dc-badge dc-badge--warning">Bioequivalente</span> ';
+        if (p.isCenabast) badges += '<span class="dc-badge dc-badge--neutral">CENABAST</span> ';
+        badges += '<span class="dc-badge dc-badge--neutral">' + esc(condLabel(p.saleCondition)) + '</span>';
+
+        var fracUnit = p.fractionUnitType === '100g' ? 'por 100 g' : p.fractionUnitType === '100ml' ? 'por 100 mL' : 'por unidad';
+        var shopifyUrl = '/search?q=' + encodeURIComponent(p.sku || p.name);
+        return '<article class="dc-card" style="display:flex;flex-direction:column;gap:8px;padding:16px;">' +
+          (p.imageUrl ? '<img src="' + esc(p.imageUrl) + '" alt="' + esc(p.name) + '" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:contain;background:var(--surface,#F7F8FA);border-radius:8px;padding:8px;">' : '') +
+          '<div style="display:flex;flex-wrap:wrap;gap:4px;">' + badges + '</div>' +
+          '<div style="font-size:12px;color:var(--muted,#6B7280);">' + esc(p.dci) + ' · ' + esc(p.dosage) + '</div>' +
+          '<h3 style="margin:0;font-size:16px;font-weight:600;color:var(--text,#222222);">' + esc(p.name) + '</h3>' +
+          (p.priceClp != null ? '<div class="dc-price" style="font-size:18px;">' + clp(p.priceClp) + ' CLP</div>' : '') +
+          (p.fractionalPriceClp != null ? '<div style="font-size:12px;color:var(--muted,#6B7280);">' + clp(p.fractionalPriceClp) + ' ' + fracUnit + '</div>' : '') +
+          '<a href="' + shopifyUrl + '" class="dc-btn dc-btn--secondary" style="margin-top:auto;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:42px;font-size:14px;">Ver producto</a>' +
+        '</article>';
+      }).join('');
+    } catch (err) {
+      statusEl.className = 'dc-alert dc-alert--danger';
+      statusEl.textContent = err.message;
+    }
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Buscador Exacto ISP",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Título",
+      "default": "Buscador exacto de medicamentos"
+    },
+    {
+      "type": "url",
+      "id": "saas_api_url",
+      "label": "URL Base del SaaS Farmacéutico (Next.js)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Buscador Exacto de Medicamentos (ISP)"
+    }
+  ]
+}
+{% endschema %}

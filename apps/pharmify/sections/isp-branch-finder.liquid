@@ -1,0 +1,144 @@
+{% comment %}
+  Selector de Sucursal Cercana — Farmacias Dr. Chase
+  Consulta /api/pharmacy/branches/nearby usando geolocalización del navegador
+  (Google Maps Distance Matrix o fallback Haversine) y ordena las 4 sucursales.
+{% endcomment %}
+
+<section id="isp-branch-finder-{{ section.id }}" class="dc-branch-finder" style="padding:36px 0;background:#FFFFFF;">
+  <div class="page-width">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;">
+      <div>
+        <h2 style="margin:0 0 6px;color:var(--text,#222222);">{{ section.settings.heading }}</h2>
+        <p style="margin:0;font-size:15px;color:var(--muted,#6B7280);">{{ section.settings.subheading }}</p>
+      </div>
+      <button type="button" class="dc-btn dc-btn--secondary" data-dc-locate style="cursor:pointer;">
+        Usar mi ubicación
+      </button>
+    </div>
+
+    <div data-dc-status role="status" aria-live="polite" style="display:none;margin-bottom:16px;" class="dc-alert dc-alert--info"></div>
+    <div data-dc-list style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;"></div>
+  </div>
+</section>
+
+<script>
+(function() {
+  var root = document.getElementById('isp-branch-finder-{{ section.id }}');
+  if (!root) return;
+  var apiBase = ({{ section.settings.saas_api_url | default: 'https://farmsaas-delta.vercel.app' | json }} || '').replace(/\/$/, '');
+  var sku = {{ product.selected_or_first_available_variant.sku | default: '' | json }};
+  var listEl = root.querySelector('[data-dc-list]');
+  var statusEl = root.querySelector('[data-dc-status]');
+  var locateBtn = root.querySelector('[data-dc-locate]');
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function render(branches) {
+    if (!branches || branches.length === 0) {
+      listEl.innerHTML = '<p style="color:var(--muted,#6B7280);font-size:14px;">No hay sucursales activas disponibles.</p>';
+      return;
+    }
+    listEl.innerHTML = branches.map(function(b, idx) {
+      var distHtml = b.distanceKm != null
+        ? '<span class="dc-badge ' + (idx === 0 ? 'dc-badge--success' : 'dc-badge--neutral') + '">' +
+            (idx === 0 ? 'Más cercana · ' : '') + esc(b.distanceKm) + ' km' +
+            (b.durationText ? ' (' + esc(b.durationText) + ')' : '') +
+          '</span>'
+        : '';
+      var stockHtml = '';
+      if (b.stockStatus === 'disponible') stockHtml = '<span class="dc-badge dc-badge--success">Disponible</span>';
+      else if (b.stockStatus === 'sin_stock') stockHtml = '<span class="dc-badge dc-badge--neutral">Sin stock</span>';
+      else if (b.stockStatus === 'por_confirmar') stockHtml = '<span class="dc-badge dc-badge--warning">Por confirmar</span>';
+
+      var mapUrl = 'https://maps.google.com/?q=' + encodeURIComponent((b.address || '') + ', ' + (b.commune || '') + ', Chile');
+      return '<article class="dc-card--surface" style="display:flex;flex-direction:column;gap:10px;">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + distHtml + stockHtml + '</div>' +
+        '<h3 style="margin:0;font-size:18px;font-weight:600;color:var(--text,#222222);">' + esc(b.name) + '</h3>' +
+        '<div style="font-size:14px;color:var(--text,#222222);">' +
+          '<strong>' + esc(b.address) + '</strong><br>' +
+          '<span style="color:var(--muted,#6B7280);">' + esc(b.commune) + (b.region ? ' · ' + esc(b.region) : '') + '</span>' +
+        '</div>' +
+        '<div style="margin-top:auto;padding-top:8px;">' +
+          '<a href="' + mapUrl + '" target="_blank" rel="noopener noreferrer" class="dc-btn dc-btn--secondary" style="display:inline-flex;align-items:center;text-decoration:none;min-height:42px;font-size:14px;">Cómo llegar</a>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  async function loadBranches(lat, lng) {
+    var params = new URLSearchParams();
+    if (lat != null && lng != null) { params.set('lat', lat); params.set('lng', lng); }
+    if (sku) params.set('sku', sku);
+    try {
+      var res = await fetch(apiBase + '/api/pharmacy/branches/nearby?' + params.toString());
+      var data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'No se pudieron cargar las sucursales.');
+      render(data.branches || []);
+      statusEl.style.display = 'none';
+    } catch (err) {
+      statusEl.style.display = 'block';
+      statusEl.className = 'dc-alert dc-alert--danger';
+      statusEl.textContent = err.message;
+    }
+  }
+
+  if (locateBtn) {
+    locateBtn.addEventListener('click', function() {
+      if (!navigator.geolocation) {
+        statusEl.style.display = 'block';
+        statusEl.className = 'dc-alert dc-alert--warning';
+        statusEl.textContent = 'Tu navegador no permite obtener la ubicación.';
+        return;
+      }
+      statusEl.style.display = 'block';
+      statusEl.className = 'dc-alert dc-alert--info';
+      statusEl.textContent = 'Calculando distancia a nuestras sucursales...';
+      navigator.geolocation.getCurrentPosition(
+        function(pos) { loadBranches(pos.coords.latitude, pos.coords.longitude); },
+        function() {
+          statusEl.className = 'dc-alert dc-alert--warning';
+          statusEl.textContent = 'No pudimos acceder a tu ubicación. Mostramos nuestras sucursales en orden estándar.';
+          loadBranches();
+        },
+        { timeout: 8000 }
+      );
+    });
+  }
+
+  loadBranches();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Buscador Sucursal Cercana",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Título",
+      "default": "Encuentra tu sucursal más cercana"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subtítulo",
+      "default": "Activa tu ubicación para ordenar nuestras 4 sucursales por distancia."
+    },
+    {
+      "type": "url",
+      "id": "saas_api_url",
+      "label": "URL Base del SaaS Farmacéutico (Next.js)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Buscador de Sucursal Cercana (ISP)"
+    }
+  ]
+}
+{% endschema %}

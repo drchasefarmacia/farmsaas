@@ -1,0 +1,26 @@
+{
+  "sections": {
+    "isp_branch_finder": {
+      "type": "isp-branch-finder",
+      "settings": {
+        "heading": "Encuentra tu sucursal más cercana",
+        "subheading": "Activa tu ubicación para ordenar nuestras 4 sucursales en Chillán y Concepción por distancia.",
+        "saas_api_url": "https://farmsaas-delta.vercel.app"
+      }
+    },
+    "isp_compliance_bar": {
+      "type": "isp-compliance-bar",
+      "settings": {
+        "toxicology_phone": "+56 2 2635 3800",
+        "whatsapp_number": "+56 9 0000 0000",
+        "complaints_url": "/pages/libro-de-reclamos",
+        "branches_resolutions": "Chillán Centro (Constitución 810): Resolución ISP en trámite\nChillán · Alonso de Ercilla (Alonso de Ercilla 4980): Resolución ISP en trámite\nChillán · 5 de Abril (5 de Abril 786): Resolución ISP en trámite\nConcepción (Av. Ramón Carrasco 684): Resolución ISP en trámite",
+        "coverage_text": "Retiro en sucursal autorizada (Chillán y Concepción) y despacho en comunas habilitadas."
+      }
+    }
+  },
+  "order": [
+    "isp_branch_finder",
+    "isp_compliance_bar"
+  ]
+}
