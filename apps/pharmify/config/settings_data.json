@@ -171,7 +171,7 @@
                                                                              "26a5b632-ccfe-4348-b599-1e87c2b86bce":  {
                                                                                                                           "type":  "announcement",
                                                                                                                           "settings":  {
-                                                                                                                                           "text":  "3 sucursales en Chillán y Concepción",
+                                                                                                                                           "text":  "4 sucursales en Chillán y Concepción",
                                                                                                                                            "link":  ""
                                                                                                                                        }
                                                                                                                       },
@@ -451,7 +451,7 @@
                                                                       "disable_topbar_mobile":  true,
                                                                       "top_bar_alignment":  "left",
                                                                       "header_mail":  "contacto@farmaciasdrchase.cl",
-                                                                      "header_address":  "Chillán (Constitución 810 · Alonso de Ercilla 4980) · Concepción (Av. Ramón Carrasco 684)",
+                                                                      "header_address":  "Chillán (Constitución 810 · Alonso de Ercilla 4980 · 5 de Abril 786) · Concepción (Av. Ramón Carrasco 684)",
                                                                       "text":  "",
                                                                       "enable_text_icon":  false,
                                                                       "link_text":  "",
@@ -568,7 +568,7 @@
                                                                                                                                         "logo":  "shopify://shop_images/Group_134467.png",
                                                                                                                                         "logo_width":  300,
                                                                                                                                         "address_heading":  "",
-                                                                                                                                        "description":  "Una farmacia cercana, con atención profesional y 3 sucursales en Chillán y Concepción.",
+                                                                                                                                        "description":  "Una farmacia cercana, con atención profesional y 4 sucursales en Chillán y Concepción.",
                                                                                                                                         "footer_address":  "",
                                                                                                                                         "footer_contact_no":  "\u003cp\u003e\u003ca href=\"tel:000 - 123 - 456789\" title=\"tel:000 - 123 - 456789\"\u003e000 - 123 - 456789\u003c/a\u003e\u003c/p\u003e",
                                                                                                                                         "footer_contact_id":  "contacto@farmaciasdrchase.cl",

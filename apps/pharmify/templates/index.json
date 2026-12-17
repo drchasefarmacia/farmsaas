@@ -29,7 +29,7 @@
         "autoplay": true,
         "autoplay_seconds": 6,
         "show_trust_bar": true,
-        "trust_1": "3 sucursales en Chillán y Concepción",
+        "trust_1": "4 sucursales en Chillán y Concepción",
         "trust_2": "Atención farmacéutica cercana",
         "trust_3": "Consulta disponibilidad"
       }
@@ -100,6 +100,17 @@
             "map_url": "https://maps.google.com/?q=Alonso+de+Ercilla+4980,+Chillan,+Chile"
           }
         },
+        "branch_chillan_5abril": {
+          "type": "branch",
+          "settings": {
+            "name": "Chillán · 5 de Abril",
+            "address": "5 de Abril 786",
+            "city_region": "Chillán · Región de Ñuble",
+            "hours": "Lunes a Sábado",
+            "phone": "",
+            "map_url": "https://maps.google.com/?q=5+de+Abril+786,+Chillan,+Chile"
+          }
+        },
         "branch_concepcion": {
           "type": "branch",
           "settings": {
@@ -115,11 +126,12 @@
       "block_order": [
         "branch_chillan_centro",
         "branch_chillan_ercilla",
+        "branch_chillan_5abril",
         "branch_concepcion"
       ],
       "settings": {
         "heading": "Cada vez más cerca de ti.",
-        "subheading": "Encuentra nuestras 3 sucursales autorizadas en Chillán y Concepción.",
+        "subheading": "Encuentra nuestras 4 sucursales autorizadas en Chillán y Concepción.",
         "show_availability_note": true,
         "availability_note": "La disponibilidad de retiro y stock está sujeta a validación del sistema de inventario de cada sucursal."
       }
@@ -130,7 +142,7 @@
         "toxicology_phone": "+56 2 2635 3800",
         "whatsapp_number": "+56 9 0000 0000",
         "complaints_url": "/pages/libro-de-reclamos",
-        "branches_resolutions": "Chillán Centro (Constitución 810): Resolución ISP en trámite\nChillán · Alonso de Ercilla (Alonso de Ercilla 4980): Resolución ISP en trámite\nConcepción (Av. Ramón Carrasco 684): Resolución ISP en trámite",
+        "branches_resolutions": "Chillán Centro (Constitución 810): Resolución ISP en trámite\nChillán · Alonso de Ercilla (Alonso de Ercilla 4980): Resolución ISP en trámite\nChillán · 5 de Abril (5 de Abril 786): Resolución ISP en trámite\nConcepción (Av. Ramón Carrasco 684): Resolución ISP en trámite",
         "coverage_text": "Retiro en sucursal autorizada (Chillán y Concepción) y despacho en comunas habilitadas."
       }
     }

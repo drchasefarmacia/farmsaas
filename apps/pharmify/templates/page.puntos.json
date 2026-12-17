@@ -28,6 +28,15 @@
             "map_url": "https://maps.google.com/?q=Alonso+de+Ercilla+4980,+Chillan,+Chile"
           }
         },
+        "b4": {
+          "type": "branch",
+          "settings": {
+            "name": "Chillán · 5 de Abril",
+            "address": "5 de Abril 786",
+            "city_region": "Chillán · Región de Ñuble",
+            "map_url": "https://maps.google.com/?q=5+de+Abril+786,+Chillan,+Chile"
+          }
+        },
         "b3": {
           "type": "branch",
           "settings": {
@@ -38,10 +47,10 @@
           }
         }
       },
-      "block_order": ["b1", "b2", "b3"],
+      "block_order": ["b1", "b2", "b4", "b3"],
       "settings": {
         "heading": "Cada vez más cerca de ti.",
-        "subheading": "Encuentra nuestras 3 sucursales autorizadas en Chillán y Concepción.",
+        "subheading": "Encuentra nuestras 4 sucursales autorizadas en Chillán y Concepción.",
         "show_availability_note": true
       }
     }
