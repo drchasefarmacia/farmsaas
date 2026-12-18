@@ -1,25 +1,10 @@
 import type { Metadata } from 'next';
-import { Poppins, DM_Sans } from 'next/font/google';
 import './globals.css';
 
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-poppins',
-  display: 'swap',
-});
-
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-dm-sans',
-  display: 'swap',
-});
-
 export const metadata: Metadata = {
-  title: 'Panel Ley 21.719 | Cumplimiento Protección de Datos',
+  title: 'Farmacias Dr. Chase | Panel ISP y Ley 21.719',
   description:
-    'Sistema de cumplimiento Ley 21.719 para tiendas Shopify y WooCommerce',
+    'Sistema de gestión sanitaria ISP (RM 2271) y cumplimiento Ley 21.719 para Farmacias Dr. Chase.',
 };
 
 export default function RootLayout({
@@ -28,8 +13,25 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className={`${poppins.variable} ${dmSans.variable} scroll-smooth`}>
-      <body className="font-sans antialiased text-navy-800 bg-white selection:bg-teal-100 selection:text-navy">
+    <html
+      lang="es"
+      className="scroll-smooth"
+      style={
+        {
+          '--font-poppins': "'Inter', system-ui, Arial, sans-serif",
+          '--font-dm-sans': "'Inter', system-ui, Arial, sans-serif",
+        } as React.CSSProperties
+      }
+    >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="font-sans antialiased text-[#222222] bg-white selection:bg-[#FEF2F2] selection:text-[#D0090C]">
         {children}
       </body>
     </html>
