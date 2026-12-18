@@ -166,7 +166,39 @@ export async function createApprovedPrescriptionDraftOrder(
     };
   }
 
-  const res = await fetch(`https://${auth.shopDomain}/admin/api/2025-01/draft_orders.json`, {
+  const mutation = `
+    mutation draftOrderCreate($input: DraftOrderInput!) {
+      draftOrderCreate(input: $input) {
+        draftOrder {
+          id
+          invoiceUrl
+        }
+        userErrors {
+          field
+          message
+        }
+      }
+    }
+  `;
+
+  // Minimización de datos (Ley 21.719): no enviamos email ni RUT a Shopify vía API;
+  // la trazabilidad se mantiene con id_visacion_qf y el link se envía vía Resend.
+  const lineItems = input.lineItems.map((item) =>
+    item.variantId
+      ? {
+          variantId: item.variantId.startsWith('gid://')
+            ? item.variantId
+            : `gid://shopify/ProductVariant/${item.variantId}`,
+          quantity: item.quantity,
+        }
+      : {
+          title: item.title,
+          originalUnitPrice: String(item.priceClp),
+          quantity: item.quantity,
+        }
+  );
+
+  const res = await fetch(`https://${auth.shopDomain}/admin/api/2025-01/graphql.json`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -174,33 +206,46 @@ export async function createApprovedPrescriptionDraftOrder(
       'X-Shopify-Access-Token': auth.accessToken,
     },
     body: JSON.stringify({
-      draft_order: {
-        email: input.customerEmail,
-        note: `Receta visada por QF (${input.prescriptionReviewId}) | Retiro exclusivo en sucursal ${input.branchName} (${input.branchCode}) | Verificación presencial de identidad y edad obligatoria.`,
-        tags: `receta-aprobada-qf,sucursal-${input.branchCode},retiro-sucursal`,
-        line_items: input.lineItems.map((item) =>
-          item.variantId
-            ? { variant_id: Number(item.variantId), quantity: item.quantity }
-            : { title: item.title, price: String(item.priceClp), quantity: item.quantity }
-        ),
-        note_attributes: [
-          { name: 'rut_cliente', value: input.customerRut },
-          { name: 'sucursal_retiro', value: input.branchCode },
-          { name: 'id_visacion_qf', value: input.prescriptionReviewId },
-        ],
+      query: mutation,
+      variables: {
+        input: {
+          note: `Receta visada por QF (${input.prescriptionReviewId}) | Retiro exclusivo en sucursal ${input.branchName} (${input.branchCode}) | Verificación presencial de identidad y edad obligatoria.`,
+          tags: ['receta-aprobada-qf', `sucursal-${input.branchCode}`, 'retiro-sucursal'],
+          lineItems,
+          customAttributes: [
+            { key: 'sucursal_retiro', value: input.branchCode },
+            { key: 'id_visacion_qf', value: input.prescriptionReviewId },
+          ],
+        },
       },
     }),
   });
 
+  const text = await res.text();
   if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Shopify Draft Order error (${res.status}): ${errText}`);
+    throw new Error(`Shopify Draft Order error (${res.status}): ${text}`);
   }
 
-  const data = await res.json();
+  const data = JSON.parse(text);
+  if (data.errors?.length) {
+    throw new Error(`Shopify GraphQL error: ${data.errors.map((e: any) => e.message).join('; ')}`);
+  }
+
+  const payload = data?.data?.draftOrderCreate;
+  if (payload?.userErrors?.length) {
+    throw new Error(
+      `Shopify Draft Order error: ${payload.userErrors.map((e: any) => e.message).join('; ')}`
+    );
+  }
+
+  const draft = payload?.draftOrder;
+  if (!draft?.id || !draft?.invoiceUrl) {
+    throw new Error(`Shopify no devolvió el Draft Order esperado: ${text}`);
+  }
+
   return {
-    draftOrderId: String(data.draft_order.id),
-    invoiceUrl: String(data.draft_order.invoice_url),
+    draftOrderId: String(draft.id),
+    invoiceUrl: String(draft.invoiceUrl),
     mode: 'live_shopify',
   };
 }
