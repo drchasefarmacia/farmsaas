@@ -58,6 +58,7 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  try {
   const auth = await requireStaffRole(['agency_admin', 'client_operator']);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
@@ -100,6 +101,35 @@ export async function PATCH(
   }
 
   const nowIso = new Date().toISOString();
+  let draftOrder = null;
+  let emailResult: { sent: boolean; reason?: string } = { sent: false };
+  const order = review.pharmacy_orders as any;
+  const branch = review.pharmacy_branches as any;
+  const customerEmail = order?.buyer_email;
+  const customerName = order?.buyer_full_name || 'Paciente';
+  const branchLabel = branch
+    ? `${branch.name} (${branch.address}, ${branch.commune})`
+    : 'Sucursal autorizada';
+  const finalPrice = priceClp > 0 ? priceClp : Number(order?.total_clp || 1000);
+
+  // Crear Draft Order en Shopify ANTES de marcar la receta como aprobada
+  if (qfStatus === 'APROBADA' || qfStatus === 'APROBADA_CRITERIO_QF') {
+    draftOrder = await createApprovedPrescriptionDraftOrder({
+      customerEmail: customerEmail || 'paciente@farmaciasdrchase.cl',
+      customerRut: review.buyer_rut,
+      branchCode: branch?.code || 'SUC-01',
+      branchName: branch?.name || 'Sucursal Autorizada',
+      prescriptionReviewId: review.id,
+      lineItems: [
+        {
+          title: review.qf_notes || 'Medicamento con Receta Visada por QF',
+          quantity: 1,
+          priceClp: finalPrice,
+        },
+      ],
+    });
+  }
+
   const { error: updateReviewErr } = await supabase
     .from('prescriptions_qf_review')
     .update({
@@ -117,34 +147,8 @@ export async function PATCH(
     );
   }
 
-  let draftOrder = null;
-  let emailResult: { sent: boolean; reason?: string } = { sent: false };
-  const order = review.pharmacy_orders as any;
-  const branch = review.pharmacy_branches as any;
-  const customerEmail = order?.buyer_email;
-  const customerName = order?.buyer_full_name || 'Paciente';
-  const branchLabel = branch
-    ? `${branch.name} (${branch.address}, ${branch.commune})`
-    : 'Sucursal autorizada';
-
   if (qfStatus === 'APROBADA' || qfStatus === 'APROBADA_CRITERIO_QF') {
-    const finalPrice = priceClp > 0 ? priceClp : Number(order?.total_clp || 1000);
-    draftOrder = await createApprovedPrescriptionDraftOrder({
-      customerEmail: customerEmail || 'paciente@farmaciasdrchase.cl',
-      customerRut: review.buyer_rut,
-      branchCode: branch?.code || 'SUC-01',
-      branchName: branch?.name || 'Sucursal Autorizada',
-      prescriptionReviewId: review.id,
-      lineItems: [
-        {
-          title: review.qf_notes || 'Medicamento con Receta Visada por QF',
-          quantity: 1,
-          priceClp: finalPrice,
-        },
-      ],
-    });
-
-    if (order?.id) {
+    if (order?.id && draftOrder) {
       await supabase
         .from('pharmacy_orders')
         .update({
@@ -209,4 +213,11 @@ export async function PATCH(
     emailSent: emailResult.sent,
     emailNote: emailResult.reason,
   });
+  } catch (err: any) {
+    console.error('[prescriptions/review] Error:', err);
+    return NextResponse.json(
+      { error: err?.message || 'Error inesperado al procesar la visación QF.' },
+      { status: 500 }
+    );
+  }
 }

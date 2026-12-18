@@ -46,8 +46,10 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
     setFeedback(null);
     try {
       const res = await fetch(`/api/pharmacy/prescriptions/${id}/review`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'No fue posible abrir la receta.');
+      const text = await res.text();
+      let data: any = {};
+      try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text || `Error HTTP ${res.status}` }; }
+      if (!res.ok) throw new Error(data.error || `No fue posible abrir la receta (HTTP ${res.status}).`);
       window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
     } catch (err: any) {
       setFeedback({ id, message: err.message, isError: true });
@@ -72,8 +74,10 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
           price_clp: Number(priceClp) || 0,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Error al registrar visación.');
+      const text = await res.text();
+      let data: any = {};
+      try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text || `Error HTTP ${res.status}` }; }
+      if (!res.ok) throw new Error(data.error || `Error al registrar visación (HTTP ${res.status}).`);
 
       setFeedback({
         id,
