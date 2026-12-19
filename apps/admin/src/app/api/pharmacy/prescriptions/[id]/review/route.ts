@@ -6,6 +6,7 @@ import {
   sendPharmacyEmail,
 } from '@/lib/pharmacy-security';
 import { createApprovedPrescriptionDraftOrder } from '@/lib/integrations/shopify';
+import { getSignedPrivateUrl } from '@/lib/storage';
 
 /**
  * GET: Genera URL firmada temporal (5 min) para visualizar la receta cifrada.
@@ -36,18 +37,15 @@ export async function GET(
     );
   }
 
-  const { data: signed, error: signError } = await supabase.storage
-    .from('prescriptions')
-    .createSignedUrl(review.encrypted_file_path, 300);
-
-  if (signError || !signed?.signedUrl) {
+  try {
+    const signedUrl = await getSignedPrivateUrl('prescriptions', review.encrypted_file_path, 300);
+    return NextResponse.json({ signedUrl, expiresInSeconds: 300 });
+  } catch (signErr: any) {
     return NextResponse.json(
-      { error: 'No fue posible generar URL segura de la receta.', details: signError?.message },
+      { error: 'No fue posible generar URL segura de la receta.', details: signErr?.message },
       { status: 500 }
     );
   }
-
-  return NextResponse.json({ signedUrl: signed.signedUrl, expiresInSeconds: 300 });
 }
 
 /**

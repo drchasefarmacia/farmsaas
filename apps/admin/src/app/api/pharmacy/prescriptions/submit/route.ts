@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getCorsHeaders } from '@/lib/pharmacy-security';
+import { uploadPrivateFile } from '@/lib/storage';
 
 const ALLOWED_EXTENSIONS = new Set(['pdf', 'jpg', 'jpeg', 'png', 'webp']);
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -78,21 +79,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Subir receta al bucket privado `prescriptions`
+    // Subir receta al repositorio privado (Cloudflare R2 si está configurado, o Supabase Storage)
     const safeRut = buyerRut.replace(/[^0-9kK]/g, '') || 'rut';
     const safePath = `${branch.code}/${Date.now()}-${safeRut}.${ext}`;
     const arrayBuffer = await file.arrayBuffer();
 
-    const { error: uploadError } = await supabase.storage
-      .from('prescriptions')
-      .upload(safePath, arrayBuffer, {
+    let storedPath: string;
+    try {
+      const uploaded = await uploadPrivateFile({
+        folder: 'prescriptions',
+        relativePath: safePath,
+        data: arrayBuffer,
         contentType: file.type || 'application/octet-stream',
-        upsert: false,
       });
-
-    if (uploadError) {
+      storedPath = uploaded.storedPath;
+    } catch (uploadErr: any) {
       return NextResponse.json(
-        { error: 'Error al almacenar la receta en el repositorio privado.', details: uploadError.message },
+        { error: 'Error al almacenar la receta en el repositorio privado.', details: uploadErr?.message },
         { status: 500, headers: corsHeaders }
       );
     }
@@ -132,7 +135,7 @@ export async function POST(request: NextRequest) {
         branch_id: branch.id,
         buyer_rut: buyerRut,
         prescription_format: ext === 'pdf' ? 'electronica' : 'digitalizada',
-        encrypted_file_path: safePath,
+        encrypted_file_path: storedPath,
         qf_status: 'PENDIENTE',
         qf_notes: `Solicitud desde Shopify: ${productTitle}`,
       })

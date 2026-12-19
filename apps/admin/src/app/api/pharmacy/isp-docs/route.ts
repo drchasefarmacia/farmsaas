@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireStaffRole } from '@/lib/pharmacy-security';
+import { uploadPrivateFile } from '@/lib/storage';
 
 const ALLOWED_EXT = new Set(['pdf', 'jpg', 'jpeg', 'png']);
 const MAX_BYTES = 20 * 1024 * 1024; // 20 MB
@@ -66,16 +67,18 @@ export async function POST(request: NextRequest) {
   const storagePath = `${branchId}/${Date.now()}-${safeCode}.${ext}`;
   const buffer = await file.arrayBuffer();
 
-  const { error: uploadErr } = await supabase.storage
-    .from('isp-documents')
-    .upload(storagePath, buffer, {
+  let storedPath: string;
+  try {
+    const uploaded = await uploadPrivateFile({
+      folder: 'isp-documents',
+      relativePath: storagePath,
+      data: buffer,
       contentType: file.type || 'application/pdf',
-      upsert: false,
     });
-
-  if (uploadErr) {
+    storedPath = uploaded.storedPath;
+  } catch (uploadErr: any) {
     return NextResponse.json(
-      { error: 'Error al subir archivo al bucket privado isp-documents.', details: uploadErr.message },
+      { error: 'Error al subir archivo al repositorio privado ISP.', details: uploadErr?.message },
       { status: 500 }
     );
   }
@@ -91,7 +94,7 @@ export async function POST(request: NextRequest) {
       valid_from: validFrom,
       valid_until: validUntil || null,
       approved_by_dt_name: approvedBy,
-      file_url: storagePath, // ruta privada; se sirve vía URL firmada en GET /api/pharmacy/isp-docs/[id]
+      file_url: storedPath, // ruta privada (R2 o Supabase); se sirve vía URL firmada en GET /api/pharmacy/isp-docs/[id]
     })
     .select('*, pharmacy_branches(code, name)')
     .single();

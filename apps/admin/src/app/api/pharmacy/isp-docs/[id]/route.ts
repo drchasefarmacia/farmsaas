@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireStaffRole } from '@/lib/pharmacy-security';
+import { deletePrivateFile, getSignedPrivateUrl } from '@/lib/storage';
 
 export async function GET(
   _request: NextRequest,
@@ -23,23 +24,15 @@ export async function GET(
     return NextResponse.json({ error: 'Documento no encontrado.' }, { status: 404 });
   }
 
-  // Si ya es una URL externa https, devolverla; si es ruta de bucket privado, firmar por 5 min
-  if (doc.file_url.startsWith('http://') || doc.file_url.startsWith('https://')) {
-    return NextResponse.json({ signedUrl: doc.file_url });
-  }
-
-  const { data: signed, error: signErr } = await supabase.storage
-    .from('isp-documents')
-    .createSignedUrl(doc.file_url, 300);
-
-  if (signErr || !signed?.signedUrl) {
+  try {
+    const signedUrl = await getSignedPrivateUrl('isp-documents', doc.file_url, 300);
+    return NextResponse.json({ signedUrl, expiresInSeconds: 300 });
+  } catch (signErr: any) {
     return NextResponse.json(
       { error: 'No fue posible generar enlace seguro.', details: signErr?.message },
       { status: 500 }
     );
   }
-
-  return NextResponse.json({ signedUrl: signed.signedUrl, expiresInSeconds: 300 });
 }
 
 export async function DELETE(
@@ -64,8 +57,8 @@ export async function DELETE(
     return NextResponse.json({ error: 'Documento no encontrado.' }, { status: 404 });
   }
 
-  if (doc.file_url && !doc.file_url.startsWith('http')) {
-    await supabase.storage.from('isp-documents').remove([doc.file_url]);
+  if (doc.file_url) {
+    await deletePrivateFile('isp-documents', doc.file_url);
   }
 
   const { error } = await supabase.from('isp_compliance_documents').delete().eq('id', id);
