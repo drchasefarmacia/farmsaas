@@ -6,6 +6,21 @@
   - Carga privada de receta directo al SaaS Next.js (NO se almacena en Shopify)
 {% endcomment %}
 
+{%- liquid
+  assign show_rx_form = true
+  if product != blank
+    assign rx_condicion = product.metafields.custom.condicion_venta.value | default: 'venta_directa'
+    assign rx_estado = product.metafields.custom.estado_isp.value | default: 'AVAILABLE'
+    assign show_rx_form = false
+    if rx_estado == 'AVAILABLE'
+      if rx_condicion == 'receta_simple' or rx_condicion == 'receta_retenida' or rx_condicion == 'receta_retenida_stock'
+        assign show_rx_form = true
+      endif
+    endif
+  endif
+-%}
+
+{%- if show_rx_form -%}
 <section id="isp-prescription-form" class="dc-card" style="max-width:720px;margin:32px auto;">
   <h2 style="margin:0 0 8px;color:var(--text,#222222);">
     {{ section.settings.heading }}
@@ -133,6 +148,11 @@
   });
 })();
 </script>
+{%- elsif request.design_mode and product != blank -%}
+<div class="dc-card--surface" style="max-width:720px;margin:24px auto;padding:14px 18px;font-size:13px;color:var(--muted,#6B7280);">
+  <strong>Formulario de Receta QF (oculto automáticamente en tienda):</strong> Este producto tiene condición <code>{{ rx_condicion }}</code>. El formulario solo se muestra en productos con <code>receta_simple</code>, <code>receta_retenida</code> o <code>receta_retenida_stock</code>.
+</div>
+{%- endif -%}
 
 {% schema %}
 {

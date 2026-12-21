@@ -1141,15 +1141,28 @@ price_class: 'price--large'
                         {%- endform -%}
                       </product-form>
                       {%- else -%}
-                        <div style="padding:12px 14px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;font-size:13px;color:#334155;">
-                          {%- if isp_condicion == 'receta_cheque' or isp_estado == 'SOLO_VENTA_LOCAL' -%}
-                            <strong>Compra directa deshabilitada:</strong> Producto disponible únicamente en venta presencial en sucursal autorizada.
-                          {%- elsif isp_estado == 'AGOTADO' or isp_estado == 'NO_DISPONIBLE' -%}
-                            <strong>Producto sin disponibilidad online:</strong> Revisa la información sanitaria o alternativas bioequivalentes.
-                          {%- else -%}
-                            <strong>Compra directa bloqueada hasta visación QF:</strong> Envía tu receta médica en el formulario inferior para recibir tu link de pago tras la aprobación del Químico Farmacéutico.
-                          {%- endif -%}
-                        </div>
+                        {%- if isp_condicion == 'receta_cheque' or isp_estado == 'SOLO_VENTA_LOCAL' -%}
+                          <div class="dc-alert dc-alert--danger" role="status">
+                            <strong>Solo venta presencial en farmacia:</strong> Este medicamento no está autorizado para compra online (Art. 87° E RM 2271). Consulta disponibilidad en nuestras sucursales de Chillán y Concepción.
+                          </div>
+                        {%- elsif isp_estado == 'AGOTADO' or isp_estado == 'NO_DISPONIBLE' -%}
+                          <div class="dc-alert dc-alert--warning" role="status">
+                            <strong>Producto sin disponibilidad online:</strong> Revisa la información sanitaria o las alternativas bioequivalentes disponibles.
+                          </div>
+                        {%- else -%}
+                          <div class="dc-card--surface" style="display:grid;gap:12px;padding:16px;border:1px solid var(--border,#E5E7EB);border-radius:var(--card-radius,12px);">
+                            <p style="margin:0;font-size:14px;line-height:1.5;color:var(--text,#222222);">
+                              <strong>Requiere receta médica y revisión del Químico Farmacéutico:</strong> Por normativa ISP (RM 2271), la compra directa está bloqueada hasta validar tu receta. Una vez aprobada recibirás tu enlace de pago para retiro en sucursal.
+                            </p>
+                            <a
+                              href="#isp-prescription-form"
+                              class="dc-btn"
+                              style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:100%;"
+                            >
+                              Subir receta médica (revisión QF)
+                            </a>
+                          </div>
+                        {%- endif -%}
                       {%- endif -%}
 
                  
