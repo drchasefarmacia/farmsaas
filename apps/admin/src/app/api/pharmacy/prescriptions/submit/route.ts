@@ -5,6 +5,7 @@ import {
   hasValidFileMagicBytes,
   isValidChileanRut,
 } from '@/lib/pharmacy-security';
+import { isAdultAtLeast18 } from '@farmacia-isp/rules';
 import { uploadPrivateFile } from '@/lib/storage';
 
 const ALLOWED_EXTENSIONS = new Set(['pdf', 'jpg', 'jpeg', 'png', 'webp']);
@@ -61,12 +62,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Validación estricta mayoría de edad (RM 2271)
-    const dob = new Date(buyerBirthDateStr);
-    const today = new Date();
-    let age = today.getFullYear() - dob.getFullYear();
-    const m = today.getMonth() - dob.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
-    if (Number.isNaN(age) || age < 18) {
+    if (!isAdultAtLeast18(new Date(buyerBirthDateStr))) {
       return NextResponse.json(
         { error: 'La solicitud de medicamentos está restringida a mayores de 18 años.' },
         { status: 400, headers: corsHeaders }

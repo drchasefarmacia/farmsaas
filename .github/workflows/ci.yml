@@ -1,0 +1,62 @@
+name: CI — Farmacias Dr. Chase ISP SaaS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Tests, TypeScript & Shopify Schema Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Run ISP & Security unit tests
+        run: node --test packages/isp-rules/src/index.test.ts
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: TypeScript typecheck (apps/admin)
+        run: pnpm --filter @sist-protec-datos/admin exec tsc --noEmit
+
+      - name: Validate Shopify JSON & custom Liquid schemas
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+
+            const jsonPaths = [
+              "apps/pharmify/config/settings_data.json",
+              ...fs.readdirSync("apps/pharmify/templates")
+                .filter((f) => f.endsWith(".json"))
+                .map((f) => path.join("apps/pharmify/templates", f)),
+            ];
+            for (const p of jsonPaths) {
+              JSON.parse(fs.readFileSync(p, "utf8"));
+            }
+
+            const sectionsDir = "apps/pharmify/sections";
+            for (const f of fs.readdirSync(sectionsDir)) {
+              if (!f.startsWith("dr-chase-") && !f.startsWith("isp-")) continue;
+              const raw = fs.readFileSync(path.join(sectionsDir, f), "utf8");
+              const m = raw.match(/\{%\s*schema\s*%\}([\s\S]*?)\{%\s*endschema\s*%\}/);
+              if (m) JSON.parse(m[1]);
+            }
+            console.log("Shopify JSON and custom Liquid schemas OK");
+          '

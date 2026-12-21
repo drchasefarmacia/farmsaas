@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "pnpm --filter admin dev",
     "build": "pnpm --filter admin build && pnpm --filter widget build",
+    "test": "node --test packages/isp-rules/src/index.test.ts",
+    "typecheck": "pnpm --filter @sist-protec-datos/admin exec tsc --noEmit",
     "widget:dev": "pnpm --filter widget dev",
     "widget:build": "pnpm --filter widget build"
   },

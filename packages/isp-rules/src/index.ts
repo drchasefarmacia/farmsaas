@@ -14,16 +14,19 @@ export type FractionUnitType = 'unit' | '100g' | '100ml';
 
 export type StorageCondition = 'ambient_15_25' | 'cold_2_8' | 'frozen';
 
-export interface IspProduct {
-  id: string;
+export interface IspSearchableProduct {
   name: string;
   activeIngredientDci: string;
   dosage: string;
+  isBioequivalent: boolean;
+}
+
+export interface IspProduct extends IspSearchableProduct {
+  id: string;
   packQuantity: number;
   fractionUnitType: FractionUnitType;
   saleCondition: SaleCondition;
   storageCondition: StorageCondition;
-  isBioequivalent: boolean;
   bioequivalentGroupCode?: string | null;
   isCenabast: boolean;
   maxUnitsPerOrder: number;
@@ -50,34 +53,34 @@ export function calculateFractionalPrice(
  * Evita arrojar principios activos diferentes o asociaciones no solicitadas
  * cuando se busca un medicamento o dosis específica (ej. "Paracetamol 500").
  */
-export function exactMedicationSearch(
-  products: IspProduct[],
+export function exactMedicationSearch<T extends IspSearchableProduct>(
+  products: T[],
   rawQuery: string
-): IspProduct[] {
+): T[] {
   const query = rawQuery.trim().toLowerCase();
   if (!query) return [];
 
   const tokens = query.split(/\s+/).filter(Boolean);
+  const queryLooksLikeAssociation = query.includes('+') || query.includes('/');
 
   return products
     .filter((p) => {
-      const dci = p.activeIngredientDci.toLowerCase();
-      const name = p.name.toLowerCase();
-      const dosage = p.dosage.toLowerCase();
+      const dci = String(p.activeIngredientDci || '').toLowerCase();
+      const name = String(p.name || '').toLowerCase();
+      const dosage = String(p.dosage || '').toLowerCase();
       const searchable = `${name} ${dci} ${dosage}`;
 
-      // Todos los tokens buscados deben existir como palabras/números exactos
+      // Todos los tokens buscados deben coincidir al inicio de palabra o dosis
       const allTokensMatch = tokens.every((token) => {
         const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const regex = new RegExp(`(^|\\b|\\s)${escaped}(\\b|\\s|$)`, 'i');
+        const regex = new RegExp(`(^|\\b|\\s)${escaped}`, 'i');
         return regex.test(searchable);
       });
 
       if (!allTokensMatch) return false;
 
       // Si el usuario buscó un principio activo único (sin "+" o "/"),
-      // excluir asociaciones si hay coincidencia exacta con monodroga
-      const queryLooksLikeAssociation = query.includes('+') || query.includes('/');
+      // excluir asociaciones si no se solicitó explícitamente una asociación
       const productIsAssociation = dci.includes('+') || dci.includes('/');
       if (!queryLooksLikeAssociation && productIsAssociation && dci !== query) {
         return false;
@@ -86,7 +89,28 @@ export function exactMedicationSearch(
       return true;
     })
     // Priorizar bioequivalentes como primera opción (Sección II.1 pág. 11)
-    .sort((a, b) => Number(b.isBioequivalent) - Number(a.isBioequivalent));
+    .sort((a, b) => Number(Boolean(b.isBioequivalent)) - Number(Boolean(a.isBioequivalent)));
+}
+
+/**
+ * Verifica mayoría de edad (>= 18 años) conforme a RM 2271 ISP.
+ */
+export function isAdultAtLeast18(
+  birthDate: Date,
+  referenceDate: Date = new Date()
+): boolean {
+  if (!(birthDate instanceof Date) || Number.isNaN(birthDate.getTime())) {
+    return false;
+  }
+  let age = referenceDate.getUTCFullYear() - birthDate.getUTCFullYear();
+  const monthDiff = referenceDate.getUTCMonth() - birthDate.getUTCMonth();
+  if (
+    monthDiff < 0 ||
+    (monthDiff === 0 && referenceDate.getUTCDate() < birthDate.getUTCDate())
+  ) {
+    age--;
+  }
+  return age >= 18;
 }
 
 /**
@@ -104,13 +128,7 @@ export function validateCheckoutCompliance(params: {
   const errors: string[] = [];
 
   // 1. Mayoría de edad (18 años en Chile)
-  const today = new Date();
-  let age = today.getFullYear() - params.buyerBirthDate.getFullYear();
-  const monthDiff = today.getMonth() - params.buyerBirthDate.getMonth();
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < params.buyerBirthDate.getDate())) {
-    age--;
-  }
-  if (age < 18) {
+  if (!isAdultAtLeast18(params.buyerBirthDate)) {
     errors.push('La compra de medicamentos por medios electrónicos está restringida a mayores de 18 años (RM 2271 ISP).');
   }
 
@@ -153,4 +171,50 @@ export function isTemperatureWithinRange(
   if (condition === 'ambient_15_25') return tempC >= 15 && tempC <= 25;
   if (condition === 'cold_2_8') return tempC >= 2 && tempC <= 8;
   return tempC <= -15;
+}
+
+/**
+ * Valida formato y dígito verificador (módulo 11) de un RUT chileno.
+ */
+export function isValidChileanRut(rawRut: string): boolean {
+  const clean = String(rawRut || '').replace(/[.\-\s]/g, '').toUpperCase();
+  if (!/^\d{7,8}[0-9K]$/.test(clean)) return false;
+  const body = clean.slice(0, -1);
+  const dv = clean.slice(-1);
+  let sum = 0;
+  let multiplier = 2;
+  for (let i = body.length - 1; i >= 0; i--) {
+    sum += Number(body[i]) * multiplier;
+    multiplier = multiplier === 7 ? 2 : multiplier + 1;
+  }
+  const rem = 11 - (sum % 11);
+  const expected = rem === 11 ? '0' : rem === 10 ? 'K' : String(rem);
+  return dv === expected;
+}
+
+/**
+ * Verifica los magic bytes reales de archivos subidos (PDF, JPG, PNG, WEBP)
+ * para evitar archivos renombrados con extensión falsa.
+ */
+export function hasValidFileMagicBytes(buffer: ArrayBuffer, ext: string): boolean {
+  const b = new Uint8Array(buffer);
+  if (b.length < 4) return false;
+  const normalizedExt = ext.toLowerCase();
+  if (normalizedExt === 'pdf') {
+    return b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46; // %PDF
+  }
+  if (normalizedExt === 'jpg' || normalizedExt === 'jpeg') {
+    return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  }
+  if (normalizedExt === 'png') {
+    return b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
+  }
+  if (normalizedExt === 'webp') {
+    return (
+      b.length >= 12 &&
+      b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && // RIFF
+      b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50 // WEBP
+    );
+  }
+  return false;
 }

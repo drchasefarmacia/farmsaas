@@ -1,5 +1,8 @@
 import { NextRequest } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { hasValidFileMagicBytes, isValidChileanRut } from '@farmacia-isp/rules';
+
+export { hasValidFileMagicBytes, isValidChileanRut };
 
 const DEFAULT_ALLOWED_ORIGINS = [
   'https://chase-farmaceutica-spa-0ra5y1mc.myshopify.com',
@@ -128,49 +131,4 @@ export function escapeHtml(value: unknown): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-/**
- * Valida formato y dígito verificador (módulo 11) de un RUT chileno.
- */
-export function isValidChileanRut(rawRut: string): boolean {
-  const clean = rawRut.replace(/[.\-\s]/g, '').toUpperCase();
-  if (!/^\d{7,8}[0-9K]$/.test(clean)) return false;
-  const body = clean.slice(0, -1);
-  const dv = clean.slice(-1);
-  let sum = 0;
-  let multiplier = 2;
-  for (let i = body.length - 1; i >= 0; i--) {
-    sum += Number(body[i]) * multiplier;
-    multiplier = multiplier === 7 ? 2 : multiplier + 1;
-  }
-  const rem = 11 - (sum % 11);
-  const expected = rem === 11 ? '0' : rem === 10 ? 'K' : String(rem);
-  return dv === expected;
-}
-
-/**
- * Verifica los magic bytes reales de archivos subidos (PDF, JPG, PNG, WEBP)
- * para evitar archivos renombrados con extensión falsa.
- */
-export function hasValidFileMagicBytes(buffer: ArrayBuffer, ext: string): boolean {
-  const b = new Uint8Array(buffer);
-  if (b.length < 4) return false;
-  if (ext === 'pdf') {
-    return b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46; // %PDF
-  }
-  if (ext === 'jpg' || ext === 'jpeg') {
-    return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
-  }
-  if (ext === 'png') {
-    return b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
-  }
-  if (ext === 'webp') {
-    return (
-      b.length >= 12 &&
-      b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && // RIFF
-      b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50 // WEBP
-    );
-  }
-  return false;
 }

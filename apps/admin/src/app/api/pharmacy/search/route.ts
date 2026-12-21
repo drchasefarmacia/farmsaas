@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getCorsHeaders } from '@/lib/pharmacy-security';
+import { exactMedicationSearch } from '@farmacia-isp/rules';
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, {
@@ -40,31 +41,15 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const query = rawQuery.toLowerCase();
-    const tokens = query.split(/\s+/).filter(Boolean);
-    const queryLooksLikeAssociation = query.includes('+') || query.includes('/');
+    const normalized = (products || []).map((p: any) => ({
+      ...p,
+      name: String(p.name || ''),
+      activeIngredientDci: String(p.active_ingredient_dci || ''),
+      dosage: String(p.dosage || ''),
+      isBioequivalent: Boolean(p.is_bioequivalent),
+    }));
 
-    const filtered = (products || [])
-      .filter((p: any) => {
-        const dci = String(p.active_ingredient_dci || '').toLowerCase();
-        const name = String(p.name || '').toLowerCase();
-        const dosage = String(p.dosage || '').toLowerCase();
-        const searchable = `${name} ${dci} ${dosage}`;
-
-        const allTokensMatch = tokens.every((token) => {
-          const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const regex = new RegExp(`(^|\\b|\\s)${escaped}`, 'i');
-          return regex.test(searchable);
-        });
-        if (!allTokensMatch) return false;
-
-        const productIsAssociation = dci.includes('+') || dci.includes('/');
-        if (!queryLooksLikeAssociation && productIsAssociation && dci !== query) {
-          return false;
-        }
-        return true;
-      })
-      .sort((a: any, b: any) => Number(Boolean(b.is_bioequivalent)) - Number(Boolean(a.is_bioequivalent)))
+    const filtered = exactMedicationSearch(normalized, rawQuery)
       .slice(0, 24)
       .map((p: any) => {
         const inv = Array.isArray(p.branch_inventory) ? p.branch_inventory : [];
