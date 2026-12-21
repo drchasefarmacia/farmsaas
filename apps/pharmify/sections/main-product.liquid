@@ -1154,13 +1154,14 @@ price_class: 'price--large'
                             <p style="margin:0;font-size:14px;line-height:1.5;color:var(--text,#222222);">
                               <strong>Requiere receta médica y revisión del Químico Farmacéutico:</strong> Por normativa ISP (RM 2271), la compra directa está bloqueada hasta validar tu receta. Una vez aprobada recibirás tu enlace de pago para retiro en sucursal.
                             </p>
-                            <a
-                              href="#isp-prescription-form"
+                            <button
+                              type="button"
+                              data-dc-open-rx-modal
                               class="dc-btn"
-                              style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:100%;"
+                              style="display:inline-flex;align-items:center;justify-content:center;width:100%;cursor:pointer;"
                             >
                               Subir receta médica (revisión QF)
-                            </a>
+                            </button>
                           </div>
                         {%- endif -%}
                       {%- endif -%}

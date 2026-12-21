@@ -7,8 +7,10 @@
 {% endcomment %}
 
 {%- liquid
+  assign is_product_modal = false
   assign show_rx_form = true
   if product != blank
+    assign is_product_modal = true
     assign rx_condicion = product.metafields.custom.condicion_venta.value | default: 'venta_directa'
     assign rx_estado = product.metafields.custom.estado_isp.value | default: 'AVAILABLE'
     assign show_rx_form = false
@@ -21,10 +23,88 @@
 -%}
 
 {%- if show_rx_form -%}
-<section id="isp-prescription-form" class="dc-card" style="max-width:720px;margin:32px auto;">
-  <h2 style="margin:0 0 8px;color:var(--text,#222222);">
-    {{ section.settings.heading }}
-  </h2>
+{%- if is_product_modal -%}
+<style>
+  .dc-rx-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(2px);
+  }
+  .dc-rx-modal[hidden] {
+    display: none;
+  }
+  .dc-rx-modal__dialog {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    margin: 0;
+    box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+  }
+  .dc-rx-modal__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .dc-rx-modal__close {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    border: 1px solid var(--border, #E5E7EB);
+    background: #FFFFFF;
+    color: var(--text, #222222);
+    font-size: 22px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .dc-rx-modal__close:hover {
+    border-color: var(--action, #D0090C);
+    color: var(--action, #D0090C);
+  }
+</style>
+<div
+  id="isp-rx-modal"
+  class="dc-rx-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="isp-rx-modal-title"
+  hidden
+>
+{%- endif -%}
+
+<section
+  id="isp-prescription-form"
+  class="dc-card{% if is_product_modal %} dc-rx-modal__dialog{% endif %}"
+  style="{% unless is_product_modal %}max-width:720px;margin:32px auto;{% endunless %}"
+>
+  <div class="{% if is_product_modal %}dc-rx-modal__header{% endif %}">
+    <h2 id="isp-rx-modal-title" style="margin:0 0 8px;color:var(--text,#222222);">
+      {{ section.settings.heading }}
+    </h2>
+    {%- if is_product_modal -%}
+      <button
+        type="button"
+        class="dc-rx-modal__close"
+        data-dc-close-rx-modal
+        aria-label="Cerrar formulario de receta médica"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+    {%- endif -%}
+  </div>
   <p style="margin:0 0 20px;font-size:15px;color:var(--muted,#6B7280);line-height:1.5;">
     Los medicamentos con receta se ofrecen para <strong style="color:var(--text,#222222);">retiro en una sucursal autorizada</strong>. Un Químico Farmacéutico revisará tu receta antes del pago y se comprobará tu identidad y mayoría de edad al retirar.
   </p>
@@ -88,13 +168,57 @@
   </form>
 </section>
 
+{%- if is_product_modal -%}
+</div>
+{%- endif -%}
+
 <script>
 (function() {
   const form = document.getElementById('isp-rx-form');
   const statusEl = document.getElementById('isp-rx-status');
+  const modal = document.getElementById('isp-rx-modal');
   const apiBase = ({{ section.settings.saas_api_url | default: 'https://farmsaas-delta.vercel.app' | json }} || '').replace(/\/$/, '');
 
   if (!form) return;
+
+  if (modal) {
+    let lastTrigger = null;
+    const closeBtn = modal.querySelector('[data-dc-close-rx-modal]');
+    const firstInput = form.querySelector('#isp-rx-name');
+
+    function openModal(trigger) {
+      lastTrigger = trigger || document.activeElement;
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      if (firstInput) firstInput.focus();
+      else if (closeBtn) closeBtn.focus();
+    }
+
+    function closeModal() {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      document.body.style.overflow = '';
+      if (lastTrigger && typeof lastTrigger.focus === 'function') {
+        lastTrigger.focus();
+      }
+    }
+
+    document.addEventListener('click', function(e) {
+      const opener = e.target.closest('[data-dc-open-rx-modal], a[href="#isp-prescription-form"]');
+      if (opener) {
+        e.preventDefault();
+        openModal(opener);
+      }
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && !modal.hidden) closeModal();
+    });
+  }
 
   form.addEventListener('submit', async function(e) {
     e.preventDefault();
