@@ -20,6 +20,24 @@
 {%- assign product_form_id = 'quick-add-' | append: section_id | append: card_product.id -%}
 {%- if card_product and card_product != empty -%}
   {%- liquid
+    assign isp_card_cond = card_product.metafields.custom.condicion_venta.value | default: 'venta_directa'
+    assign isp_card_estado = card_product.metafields.custom.estado_isp.value | default: 'AVAILABLE'
+    assign isp_card_tags = card_product.tags | join: ',' | downcase
+    if isp_card_cond == 'venta_directa'
+      if isp_card_tags contains 'receta-cheque' or isp_card_tags contains 'receta_cheque'
+        assign isp_card_cond = 'receta_cheque'
+      elsif isp_card_tags contains 'receta-retenida' or isp_card_tags contains 'receta_retenida'
+        assign isp_card_cond = 'receta_retenida'
+      elsif isp_card_tags contains 'receta-simple' or isp_card_tags contains 'receta_simple' or isp_card_tags contains 'receta'
+        assign isp_card_cond = 'receta_simple'
+      endif
+    endif
+    assign isp_card_allow_direct_add = true
+    if isp_card_cond != 'venta_directa' or isp_card_estado != 'AVAILABLE'
+      assign isp_card_allow_direct_add = false
+    endif
+  -%}
+  {%- liquid
     assign ratio = 1
     if card_product.featured_media and media_aspect_ratio == 'portrait'
       assign ratio = 0.8
@@ -144,7 +162,7 @@
           </ul>
 
           <div class="quick-add button-quick-add">
-            {%- if settings.enable_quickview -%}
+            {%- if settings.enable_quickview and isp_card_allow_direct_add -%}
               <modal-opener data-modal="#QuickAdd-{{ card_product.id }}">
                 <button
                   id="{{ product_form_id }}-submit"
@@ -194,7 +212,7 @@
               </quick-add-modal>
               <tooltip class="tooltip">{{ 'products.product.quick_buy' | t }}</tooltip>
             {%- endif -%}
-            {%- if settings.enable_quickadd -%}
+            {%- if settings.enable_quickadd and isp_card_allow_direct_add -%}
               <product-form>
                 {%- form 'product',
                   card_product,
@@ -249,6 +267,17 @@
                 {%- endform -%}
               </product-form>
               <tooltip class="tooltip">{{ 'products.product.add_to_cart' | t }}</tooltip>
+            {%- endif -%}
+            {%- if isp_card_allow_direct_add == false -%}
+              <a href="{{ card_product.url }}" class="dc-btn dc-btn--secondary" style="display:inline-flex;align-items:center;justify-content:center;width:100%;text-decoration:none;min-height:40px;font-size:13px;">
+                {%- if isp_card_cond == 'receta_cheque' or isp_card_estado == 'SOLO_VENTA_LOCAL' -%}
+                  Solo venta en local
+                {%- elsif isp_card_estado == 'AGOTADO' or isp_card_estado == 'NO_DISPONIBLE' -%}
+                  Ver disponibilidad
+                {%- else -%}
+                  Requiere receta · Ver
+                {%- endif -%}
+              </a>
             {%- endif -%}
           </div>
         </div>

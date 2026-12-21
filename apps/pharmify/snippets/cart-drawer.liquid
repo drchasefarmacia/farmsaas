@@ -326,6 +326,48 @@
         </div>
 
         <!-- CTAs -->
+        {%- liquid
+          assign isp_cart_has_restricted = false
+          assign isp_restricted_titles = ''
+          assign isp_first_restricted_url = ''
+          for item in cart.items
+            assign item_cond = item.product.metafields.custom.condicion_venta.value | default: 'venta_directa'
+            assign item_estado = item.product.metafields.custom.estado_isp.value | default: 'AVAILABLE'
+            assign item_tags_down = item.product.tags | join: ',' | downcase
+            if item_cond == 'venta_directa'
+              if item_tags_down contains 'receta-cheque' or item_tags_down contains 'receta_cheque'
+                assign item_cond = 'receta_cheque'
+              elsif item_tags_down contains 'receta-retenida' or item_tags_down contains 'receta_retenida'
+                assign item_cond = 'receta_retenida'
+              elsif item_tags_down contains 'receta-simple' or item_tags_down contains 'receta_simple' or item_tags_down contains 'receta'
+                assign item_cond = 'receta_simple'
+              endif
+            endif
+            if item_cond != 'venta_directa' or item_estado != 'AVAILABLE'
+              assign isp_cart_has_restricted = true
+              if isp_first_restricted_url == blank
+                assign isp_first_restricted_url = item.product.url
+              endif
+              if isp_restricted_titles == blank
+                assign isp_restricted_titles = item.product.title
+              else
+                assign isp_restricted_titles = isp_restricted_titles | append: ', ' | append: item.product.title
+              endif
+            endif
+          endfor
+        -%}
+
+        {%- if isp_cart_has_restricted -%}
+          <div class="dc-alert dc-alert--danger" role="alert" style="margin-bottom:12px;font-size:13px;line-height:1.45;">
+            <strong>Pago bloqueado por normativa ISP (RM 2271):</strong>
+            {{ isp_restricted_titles | escape }} requiere revisión de receta por Químico Farmacéutico antes del pago.
+            {%- if isp_first_restricted_url != blank -%}
+              <div style="margin-top:8px;">
+                <a href="{{ isp_first_restricted_url }}" class="dc-link" style="font-weight:600;">Ir a la ficha para subir receta &rarr;</a>
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
 
         <div class="cart__ctas" {{ block.shopify_attributes }}>
           <noscript>
@@ -333,8 +375,19 @@
               {{ 'sections.cart.update' | t }}
             </button>
           </noscript>
-           <button type="submit" id="CartDrawer-Checkout" class="cart__checkout-button button" name="checkout" form="CartDrawer-Form"{% if cart == empty %} disabled{% endif %}>
-            {{ 'sections.cart.checkout' | t }}
+           <button
+             type="submit"
+             id="CartDrawer-Checkout"
+             class="cart__checkout-button button"
+             name="checkout"
+             form="CartDrawer-Form"
+             {% if cart == empty or isp_cart_has_restricted %}disabled aria-disabled="true"{% endif %}
+           >
+            {%- if isp_cart_has_restricted -%}
+              Requiere visación QF
+            {%- else -%}
+              {{ 'sections.cart.checkout' | t }}
+            {%- endif -%}
           </button>                      
            <a href="{{ routes.cart_url }}" type="submit" id="CartDrawer-Cart" class="cart__view_cart-button link button" name="viewcart" form="CartDrawer-Form"{% if cart == empty %} disabled{% endif %}>
                                   {{'sections.cart.view_cart' | t}}

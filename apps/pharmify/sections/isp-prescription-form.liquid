@@ -13,6 +13,16 @@
     assign is_product_modal = true
     assign rx_condicion = product.metafields.custom.condicion_venta.value | default: 'venta_directa'
     assign rx_estado = product.metafields.custom.estado_isp.value | default: 'AVAILABLE'
+    assign rx_tags_down = product.tags | join: ',' | downcase
+    if rx_condicion == 'venta_directa'
+      if rx_tags_down contains 'receta-cheque' or rx_tags_down contains 'receta_cheque'
+        assign rx_condicion = 'receta_cheque'
+      elsif rx_tags_down contains 'receta-retenida' or rx_tags_down contains 'receta_retenida'
+        assign rx_condicion = 'receta_retenida'
+      elsif rx_tags_down contains 'receta-simple' or rx_tags_down contains 'receta_simple' or rx_tags_down contains 'receta'
+        assign rx_condicion = 'receta_simple'
+      endif
+    endif
     assign show_rx_form = false
     if rx_estado == 'AVAILABLE'
       if rx_condicion == 'receta_simple' or rx_condicion == 'receta_retenida' or rx_condicion == 'receta_retenida_stock'

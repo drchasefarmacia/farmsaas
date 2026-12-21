@@ -1034,6 +1034,16 @@ price_class: 'price--large'
                     endif
                     assign isp_condicion = product.metafields.custom.condicion_venta.value | default: 'venta_directa'
                     assign isp_estado = product.metafields.custom.estado_isp.value | default: 'AVAILABLE'
+                    assign isp_tags_down = product.tags | join: ',' | downcase
+                    if isp_condicion == 'venta_directa'
+                      if isp_tags_down contains 'receta-cheque' or isp_tags_down contains 'receta_cheque'
+                        assign isp_condicion = 'receta_cheque'
+                      elsif isp_tags_down contains 'receta-retenida' or isp_tags_down contains 'receta_retenida'
+                        assign isp_condicion = 'receta_retenida'
+                      elsif isp_tags_down contains 'receta-simple' or isp_tags_down contains 'receta_simple' or isp_tags_down contains 'receta'
+                        assign isp_condicion = 'receta_simple'
+                      endif
+                    endif
                     assign isp_allow_direct_checkout = true
                     if isp_condicion != 'venta_directa' or isp_estado != 'AVAILABLE'
                       assign isp_allow_direct_checkout = false
