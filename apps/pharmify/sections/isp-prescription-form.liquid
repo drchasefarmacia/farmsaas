@@ -23,7 +23,7 @@
       <input id="isp-rx-name" type="text" name="buyer_full_name" required placeholder="Nombre y apellido" class="dc-input" style="width:100%;padding:0 14px;">
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;">
       <div>
         <label for="isp-rx-rut" class="dc-label">RUT del paciente / adquirente *</label>
         <input id="isp-rx-rut" type="text" name="buyer_rut" required placeholder="12.345.678-9" class="dc-input" style="width:100%;padding:0 14px;">
@@ -34,7 +34,7 @@
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;">
       <div>
         <label for="isp-rx-email" class="dc-label">Correo electrónico (envío de link de pago) *</label>
         <input id="isp-rx-email" type="email" name="buyer_email" required placeholder="nombre@correo.cl" class="dc-input" style="width:100%;padding:0 14px;">
@@ -77,13 +77,28 @@
 (function() {
   const form = document.getElementById('isp-rx-form');
   const statusEl = document.getElementById('isp-rx-status');
-  const apiBase = {{ section.settings.saas_api_url | json }};
+  const apiBase = ({{ section.settings.saas_api_url | default: 'https://farmsaas-delta.vercel.app' | json }} || '').replace(/\/$/, '');
 
   if (!form) return;
 
   form.addEventListener('submit', async function(e) {
     e.preventDefault();
     statusEl.style.display = 'block';
+
+    if (!/^https:\/\//i.test(apiBase)) {
+      statusEl.className = 'dc-alert dc-alert--danger';
+      statusEl.textContent = 'Servicio de recepción de recetas no configurado. Intenta más tarde.';
+      return;
+    }
+
+    const fileInput = document.getElementById('isp-rx-file');
+    const selectedFile = fileInput && fileInput.files && fileInput.files[0];
+    if (selectedFile && selectedFile.size > 10 * 1024 * 1024) {
+      statusEl.className = 'dc-alert dc-alert--danger';
+      statusEl.textContent = 'El archivo de la receta supera el límite de 10 MB. Sube una imagen o PDF más liviano.';
+      return;
+    }
+
     statusEl.className = 'dc-alert dc-alert--info';
     statusEl.textContent = 'Enviando receta de forma cifrada al Químico Farmacéutico...';
 
@@ -101,7 +116,7 @@
     }
 
     try {
-      const res = await fetch(apiBase.replace(/\/$/, '') + '/api/pharmacy/prescriptions/submit', {
+      const res = await fetch(apiBase + '/api/pharmacy/prescriptions/submit', {
         method: 'POST',
         body: fd
       });

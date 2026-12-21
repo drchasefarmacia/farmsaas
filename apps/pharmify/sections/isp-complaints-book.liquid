@@ -4,13 +4,13 @@
 {% endcomment %}
 
 <section id="isp-complaints-book" class="dc-card" style="max-width:960px;margin:32px auto;">
-  <h2 style="margin:0 0 8px;color:var(--text,#222222);">Libro de Reclamos Electrónico</h2>
+  <h1 class="h2" style="margin:0 0 8px;color:var(--text,#222222);">Libro de Reclamos Electrónico</h1>
   <p style="margin:0 0 24px;font-size:15px;color:var(--muted,#6B7280);">
     Conforme a la Resolución RM 2271 del ISP, todo reclamo ingresado queda disponible de forma pública y anonimizada (resguardando los datos personales del reclamante).
   </p>
 
   <form id="isp-complaint-form" style="display:grid;gap:16px;padding-bottom:24px;border-bottom:1px solid var(--border,#E5E7EB);margin-bottom:24px;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;">
       <div>
         <label for="isp-c-name" class="dc-label">Nombre completo *</label>
         <input id="isp-c-name" type="text" name="complainant_full_name" required placeholder="Nombre y apellido" class="dc-input" style="width:100%;padding:0 14px;">
@@ -21,7 +21,7 @@
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;">
       <div>
         <label for="isp-c-email" class="dc-label">Correo electrónico *</label>
         <input id="isp-c-email" type="email" name="complainant_email" required placeholder="nombre@correo.cl" class="dc-input" style="width:100%;padding:0 14px;">
@@ -59,11 +59,11 @@
   <div>
     <h3 style="margin:0 0 14px;color:var(--text,#222222);">Consulta pública de reclamos (anonimizada)</h3>
     <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px;align-items:end;">
-      <div style="flex:1;min-width:220px;">
+      <div style="flex:1;min-width:min(100%,220px);">
         <label for="isp-complaint-q" class="dc-label">Buscar por código o palabra clave</label>
         <input id="isp-complaint-q" type="text" placeholder="Ej. REC-001" class="dc-input" style="width:100%;padding:0 14px;">
       </div>
-      <div style="min-width:200px;">
+      <div style="min-width:min(100%,200px);">
         <label for="isp-complaint-cat" class="dc-label">Categoría</label>
         <select id="isp-complaint-cat" class="dc-select" style="width:100%;padding:0 14px;">
           <option value="">Todas las categorías</option>
@@ -85,7 +85,7 @@
 
 <script>
 (function() {
-  const apiBase = ({{ section.settings.saas_api_url | json }} || '').replace(/\/$/, '');
+  const apiBase = ({{ section.settings.saas_api_url | default: 'https://farmsaas-delta.vercel.app' | json }} || '').replace(/\/$/, '');
   const form = document.getElementById('isp-complaint-form');
   const msg = document.getElementById('isp-complaint-msg');
   const listEl = document.getElementById('isp-complaints-list');
@@ -94,7 +94,7 @@
   const btn = document.getElementById('isp-complaint-search-btn');
 
   async function loadPublic() {
-    if (!apiBase) {
+    if (!/^https:\/\//i.test(apiBase)) {
       listEl.innerHTML = '<p style="color:var(--muted,#6B7280);">Configura la URL del SaaS Farmacéutico en el editor de temas para activar el libro de reclamos.</p>';
       return;
     }

@@ -8,7 +8,11 @@
   <div class="page-width">
     <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;">
       <div>
-        <h2 style="margin:0 0 6px;color:var(--text,#222222);">{{ section.settings.heading }}</h2>
+        {% if request.page_type == 'page' %}
+          <h1 class="h2" style="margin:0 0 6px;color:var(--text,#222222);">{{ section.settings.heading }}</h1>
+        {% else %}
+          <h2 style="margin:0 0 6px;color:var(--text,#222222);">{{ section.settings.heading }}</h2>
+        {% endif %}
         <p style="margin:0;font-size:15px;color:var(--muted,#6B7280);">{{ section.settings.subheading }}</p>
       </div>
       <button type="button" class="dc-btn dc-btn--secondary" data-dc-locate style="cursor:pointer;">
@@ -17,7 +21,7 @@
     </div>
 
     <div data-dc-status role="status" aria-live="polite" style="display:none;margin-bottom:16px;" class="dc-alert dc-alert--info"></div>
-    <div data-dc-list style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;"></div>
+    <div data-dc-list style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;"></div>
   </div>
 </section>
 

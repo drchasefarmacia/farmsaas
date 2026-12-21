@@ -17,7 +17,6 @@ export default async function DashboardLayout({
     redirect('/auth/login');
   }
 
-  // Fetch user profile
   const { data: profile } = await supabase
     .from('user_profiles')
     .select('full_name, role, tenant_id')
@@ -28,8 +27,8 @@ export default async function DashboardLayout({
   const role = profile?.role ?? 'client';
 
   return (
-    <div className="flex h-screen bg-[#F8FAFC] text-slate-800 overflow-hidden font-sans antialiased">
-      {/* Sidebar */}
+    <div className="min-h-screen md:h-screen flex flex-col md:flex-row bg-[#F7F8FA] text-[#222222] md:overflow-hidden font-sans antialiased">
+      {/* Sidebar responsive (barra móvil + drawer < md, fija >= md) */}
       <SidebarNav
         userEmail={user.email ?? ''}
         displayName={displayName}
@@ -37,8 +36,10 @@ export default async function DashboardLayout({
       />
 
       {/* Main content */}
-      <main className="flex-1 overflow-y-auto">
-        <div className="max-w-7xl mx-auto px-8 py-10">{children}</div>
+      <main className="flex-1 min-w-0 md:overflow-y-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          {children}
+        </div>
       </main>
     </div>
   );

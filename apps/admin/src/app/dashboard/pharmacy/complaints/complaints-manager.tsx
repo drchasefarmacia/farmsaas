@@ -99,6 +99,8 @@ export function ComplaintsManager({ initialComplaints }: { initialComplaints: Co
 
       {feedback && (
         <div
+          role={feedback.type === 'err' ? 'alert' : 'status'}
+          aria-live="polite"
           className={`p-3 rounded-lg text-xs border ${
             feedback.type === 'ok'
               ? 'bg-[#ECFDF5] border-green-200 text-[#166534]'

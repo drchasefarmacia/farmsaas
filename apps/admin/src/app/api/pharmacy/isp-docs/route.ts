@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { requireStaffRole } from '@/lib/pharmacy-security';
+import { hasValidFileMagicBytes, requireStaffRole } from '@/lib/pharmacy-security';
 import { uploadPrivateFile } from '@/lib/storage';
 
 const ALLOWED_EXT = new Set(['pdf', 'jpg', 'jpeg', 'png']);
@@ -66,6 +66,13 @@ export async function POST(request: NextRequest) {
   const safeCode = docCode.replace(/[^a-zA-Z0-9_-]/g, '_');
   const storagePath = `${branchId}/${Date.now()}-${safeCode}.${ext}`;
   const buffer = await file.arrayBuffer();
+
+  if (!hasValidFileMagicBytes(buffer, ext)) {
+    return NextResponse.json(
+      { error: 'El archivo no coincide con un PDF, JPG o PNG válido.' },
+      { status: 400 }
+    );
+  }
 
   let storedPath: string;
   try {

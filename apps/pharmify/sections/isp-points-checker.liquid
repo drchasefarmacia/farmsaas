@@ -4,13 +4,13 @@
 {% endcomment %}
 
 <section class="dc-card" style="max-width:560px;margin:32px auto;">
-  <h2 style="margin:0 0 8px;color:var(--text,#222222);">{{ section.settings.heading }}</h2>
+  <h1 class="h2" style="margin:0 0 8px;color:var(--text,#222222);">{{ section.settings.heading }}</h1>
   <p style="margin:0 0 18px;font-size:15px;color:var(--muted,#6B7280);">
     Ingresa tu RUT para consultar tus puntos disponibles conforme a las reglas vigentes en ControlFarma.
   </p>
 
   <form id="isp-points-form" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;">
-    <div style="flex:1;min-width:200px;">
+    <div style="flex:1;min-width:min(100%,200px);">
       <label for="isp-points-rut" class="dc-label">RUT del titular</label>
       <input id="isp-points-rut" type="text" name="rut" required placeholder="12.345.678-9" class="dc-input" style="width:100%;padding:0 14px;">
     </div>
@@ -23,26 +23,44 @@
 
 <script>
 (function() {
-  const apiBase = ({{ section.settings.saas_api_url | json }} || '').replace(/\/$/, '');
+  const apiBase = ({{ section.settings.saas_api_url | default: 'https://farmsaas-delta.vercel.app' | json }} || '').replace(/\/$/, '');
   const form = document.getElementById('isp-points-form');
   const out = document.getElementById('isp-points-result');
   if (!form) return;
 
   form.addEventListener('submit', async function(e) {
     e.preventDefault();
-    const rut = new FormData(form).get('rut');
+    if (!/^https:\/\//i.test(apiBase)) {
+      out.style.display = 'block';
+      out.className = 'dc-alert dc-alert--danger';
+      out.textContent = 'Configuración de servicio no disponible. Intenta más tarde.';
+      return;
+    }
+    const rut = String(new FormData(form).get('rut') || '').trim();
     out.style.display = 'block';
     out.className = 'dc-alert dc-alert--info';
     out.textContent = 'Consultando puntos...';
     try {
-      const res = await fetch(apiBase + '/api/pharmacy/points?rut=' + encodeURIComponent(rut));
+      const res = await fetch(apiBase + '/api/pharmacy/points', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rut: rut })
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'No fue posible consultar puntos.');
       out.className = 'dc-alert dc-alert--success';
-      out.innerHTML = '<strong>' + data.programName + '</strong><br>Puntos disponibles para RUT ' + data.rut + ': <strong>' + data.availablePoints + ' pts</strong>';
+      out.textContent = '';
+      const titleEl = document.createElement('strong');
+      titleEl.textContent = String(data.programName || 'Programa de Puntos');
+      out.appendChild(titleEl);
+      out.appendChild(document.createElement('br'));
+      out.appendChild(document.createTextNode('Puntos disponibles para RUT ' + String(data.rut || rut) + ': '));
+      const ptsEl = document.createElement('strong');
+      ptsEl.textContent = String(data.availablePoints != null ? data.availablePoints : 0) + ' pts';
+      out.appendChild(ptsEl);
     } catch (err) {
       out.className = 'dc-alert dc-alert--danger';
-      out.textContent = err.message;
+      out.textContent = err.message || 'No fue posible consultar puntos.';
     }
   });
 })();

@@ -68,30 +68,77 @@
   #shopify-section-{{ section.id }} .dc-hero-nav--prev { left: 16px; }
   #shopify-section-{{ section.id }} .dc-hero-nav--next { right: 16px; }
 
-  #shopify-section-{{ section.id }} .dc-hero-dots {
+  #shopify-section-{{ section.id }} .dc-hero-controls {
     position: absolute;
-    bottom: 14px;
+    bottom: 12px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 3;
     display: flex;
+    align-items: center;
     gap: 8px;
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--border, #E5E7EB);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+
+  #shopify-section-{{ section.id }} .dc-hero-dots {
+    display: flex;
+    align-items: center;
+    gap: 2px;
   }
 
   #shopify-section-{{ section.id }} .dc-hero-dot {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #shopify-section-{{ section.id }} .dc-hero-dot::after {
+    content: "";
+    display: block;
     width: 10px;
     height: 10px;
-    padding: 0;
     border-radius: 999px;
     border: 1.5px solid var(--action, #D0090C);
-    background-color: rgba(255, 255, 255, 0.85);
-    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.95);
     transition: width 0.2s ease, background-color 0.2s ease;
   }
 
-  #shopify-section-{{ section.id }} .dc-hero-dot[aria-current="true"] {
-    width: 24px;
+  #shopify-section-{{ section.id }} .dc-hero-dot[aria-current="true"]::after {
+    width: 22px;
     background-color: var(--action, #D0090C);
+  }
+
+  #shopify-section-{{ section.id }} .dc-hero-pause {
+    min-height: 28px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border, #E5E7EB);
+    background-color: #FFFFFF;
+    color: var(--text, #222222);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  #shopify-section-{{ section.id }} .dc-hero-pause:hover {
+    border-color: var(--action, #D0090C);
+    color: var(--action, #D0090C);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ section.id }} .dc-hero-track,
+    #shopify-section-{{ section.id }} .dc-hero-dot::after {
+      transition: none;
+    }
   }
 
   {% for block in section.blocks %}
@@ -150,7 +197,7 @@
           {% endif %}
 
           <div class="page-width dc-hero-slide__content">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px;align-items:center;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:32px;align-items:center;">
               <div style="max-width:580px;">
                 {% if block.settings.eyebrow != blank %}
                   <p style="margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:0.06em;color:{{ eyebrow_color }};text-transform:uppercase;">
@@ -225,22 +272,33 @@
 
     {% if slide_count > 1 %}
       <button type="button" class="dc-hero-nav dc-hero-nav--prev" data-dc-prev aria-label="Slide anterior">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </button>
       <button type="button" class="dc-hero-nav dc-hero-nav--next" data-dc-next aria-label="Slide siguiente">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
       </button>
 
-      <div class="dc-hero-dots" role="tablist" aria-label="Seleccionar slide">
-        {% for block in section.blocks %}
-          <button
-            type="button"
-            class="dc-hero-dot"
-            data-dc-dot="{{ forloop.index0 }}"
-            aria-label="Ir al slide {{ forloop.index }}"
-            aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
-          ></button>
-        {% endfor %}
+      <div class="dc-hero-controls">
+        <div class="dc-hero-dots" role="group" aria-label="Seleccionar slide">
+          {% for block in section.blocks %}
+            <button
+              type="button"
+              class="dc-hero-dot"
+              data-dc-dot="{{ forloop.index0 }}"
+              aria-label="Ir al slide {{ forloop.index }}"
+              aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+            ></button>
+          {% endfor %}
+        </div>
+        <button
+          type="button"
+          class="dc-hero-pause"
+          data-dc-pause
+          aria-pressed="false"
+          aria-label="Pausar carrusel"
+        >
+          Pausar
+        </button>
       </div>
     {% endif %}
   </div>
@@ -274,12 +332,22 @@
   var track = root.querySelector('[data-dc-track]');
   var prevBtn = root.querySelector('[data-dc-prev]');
   var nextBtn = root.querySelector('[data-dc-next]');
+  var pauseBtn = root.querySelector('[data-dc-pause]');
   var dots = Array.prototype.slice.call(root.querySelectorAll('[data-dc-dot]'));
   var total = dots.length;
   var index = 0;
   var timer = null;
-  var autoplay = root.getAttribute('data-autoplay') === 'true';
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var autoplay = root.getAttribute('data-autoplay') === 'true' && !reducedMotion;
+  var userPaused = !autoplay;
   var interval = parseInt(root.getAttribute('data-interval'), 10) || 6000;
+
+  function syncPauseUi() {
+    if (!pauseBtn) return;
+    pauseBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+    pauseBtn.setAttribute('aria-label', userPaused ? 'Reanudar carrusel' : 'Pausar carrusel');
+    pauseBtn.textContent = userPaused ? 'Reanudar' : 'Pausar';
+  }
 
   function goTo(i) {
     index = (i + total) % total;
@@ -290,7 +358,7 @@
   }
 
   function start() {
-    if (!autoplay) return;
+    if (!autoplay || userPaused) return;
     stop();
     timer = setInterval(function() { goTo(index + 1); }, interval);
   }
@@ -301,11 +369,23 @@
 
   if (prevBtn) prevBtn.addEventListener('click', function() { goTo(index - 1); start(); });
   if (nextBtn) nextBtn.addEventListener('click', function() { goTo(index + 1); start(); });
+  if (pauseBtn) {
+    pauseBtn.addEventListener('click', function() {
+      userPaused = !userPaused;
+      if (userPaused) { stop(); } else { autoplay = true; start(); }
+      syncPauseUi();
+    });
+  }
   dots.forEach(function(d) {
     d.addEventListener('click', function() {
       goTo(parseInt(d.getAttribute('data-dc-dot'), 10));
       start();
     });
+  });
+
+  root.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(index - 1); start(); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(index + 1); start(); }
   });
 
   root.addEventListener('mouseenter', stop);
@@ -320,6 +400,7 @@
     if (idx >= 0) { stop(); goTo(idx); }
   });
 
+  syncPauseUi();
   start();
 })();
 </script>

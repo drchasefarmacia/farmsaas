@@ -22,12 +22,15 @@ function verifyOtp(email: string, otpCode?: string, otpToken?: string): boolean 
     if (parts.length !== 2) return false;
     const [expiryStr, receivedSignature] = parts;
     if (Date.now() > Number(expiryStr)) return false;
-    const secret = process.env.IP_HASH_SALT || 'ley21719-otp-secret-key-32chars';
+    const secret = process.env.IP_HASH_SALT || process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!secret) return false;
     const expected = crypto
       .createHmac('sha256', secret)
       .update(`${email.toLowerCase().trim()}:${otpCode.trim()}:${expiryStr}`)
       .digest('hex');
-    return expected === receivedSignature;
+    const a = Buffer.from(expected, 'utf8');
+    const b = Buffer.from(receivedSignature, 'utf8');
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
   } catch {
     return false;
   }

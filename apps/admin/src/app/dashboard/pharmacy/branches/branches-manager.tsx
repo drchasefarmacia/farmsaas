@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Store, ShieldCheck, MapPin, CheckCircle2, Pencil, Plus, X, Save } from 'lucide-react';
 
 export interface BranchRecord {
@@ -51,6 +51,19 @@ export function BranchesManager({ initialBranches }: { initialBranches: BranchRe
   const [form, setForm] = useState<any>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!editing && !creating) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeModal();
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [editing, creating]);
 
   function openEdit(b: BranchRecord) {
     setError(null);
@@ -188,19 +201,29 @@ export function BranchesManager({ initialBranches }: { initialBranches: BranchRe
       )}
 
       {(editing || creating) && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
-            <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="text-lg font-bold text-slate-900">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="branch-modal-title"
+          className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+              <h3 id="branch-modal-title" className="text-lg font-bold text-[#222222]">
                 {editing ? `Editar sucursal ${editing.code}` : 'Nueva sucursal autorizada'}
               </h3>
-              <button type="button" onClick={closeModal} className="p-1 text-slate-400 hover:text-slate-700">
-                <X className="w-5 h-5" />
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Cerrar modal"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[#6B7280] hover:text-[#222222] hover:bg-[#F7F8FA]"
+              >
+                <X aria-hidden="true" className="w-5 h-5" />
               </button>
             </div>
 
             {error && (
-              <div className="p-3 rounded-lg bg-[#FEF2F2] border border-red-200 text-xs text-[#D0090C]">
+              <div role="alert" aria-live="assertive" className="p-3 rounded-lg bg-[#FEF2F2] border border-red-200 text-xs text-[#D0090C]">
                 {error}
               </div>
             )}

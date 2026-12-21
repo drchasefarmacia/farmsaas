@@ -4,13 +4,18 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #122356;
+  --foreground: #222222;
+  --brand: #ff3131;
+  --action: #d0090c;
+  --muted: #6b7280;
+  --surface: #f7f8fa;
+  --border: #e5e7eb;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  font-family: var(--font-dm-sans), 'Inter', system-ui, Arial, sans-serif;
 }
 
 h1,
@@ -20,15 +25,27 @@ h4,
 h5,
 h6,
 .font-display {
-  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-family: var(--font-poppins), 'Inter', system-ui, Arial, sans-serif;
+}
+
+/* Foco visible WCAG 2.2 AA (Manual Dr. Chase pág. 9) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #d0090c;
+  outline-offset: 2px;
 }
 
 .eyebrow {
-  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-family: var(--font-poppins), 'Inter', system-ui, sans-serif;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 /* Custom scrollbar */
@@ -37,12 +54,12 @@ h6,
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f4f6fb;
+  background: #f7f8fa;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cdd3e1;
+  background: #d1d5db;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a6aec6;
+  background: #9ca3af;
 }

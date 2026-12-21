@@ -14,7 +14,7 @@
     </p>
 
     <form data-dc-search-form style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:20px;">
-      <div style="flex:1;min-width:240px;">
+      <div style="flex:1;min-width:min(100%,240px);">
         <label for="isp-q-{{ section.id }}" class="dc-label">Principio activo o medicamento</label>
         <input id="isp-q-{{ section.id }}" type="search" required minlength="2" placeholder="Ej. Paracetamol 500 o Cefuroxima" class="dc-input" style="width:100%;padding:0 14px;" data-dc-input>
       </div>
@@ -22,7 +22,7 @@
     </form>
 
     <div data-dc-search-status role="status" aria-live="polite" style="display:none;margin-bottom:14px;" class="dc-alert dc-alert--info"></div>
-    <div data-dc-search-results style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;"></div>
+    <div data-dc-search-results style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px;"></div>
   </div>
 </section>
 
@@ -75,7 +75,8 @@
         statusEl.innerHTML = 'No encontramos coincidencias exactas en el catálogo ISP para <strong>' + esc(q) + '</strong>. <a class="dc-link" href="/search?q=' + encodeURIComponent(q) + '">Buscar en toda la tienda</a>.';
         return;
       }
-      statusEl.style.display = 'none';
+      statusEl.className = 'dc-alert dc-alert--info';
+      statusEl.textContent = 'Se encontraron ' + items.length + (items.length === 1 ? ' coincidencia exacta' : ' coincidencias exactas') + ' para "' + q + '".';
       resultsEl.innerHTML = items.map(function(p) {
         var badges = '';
         if (p.isBioequivalent) badges += '<span class="dc-badge dc-badge--warning">Bioequivalente</span> ';
@@ -84,8 +85,9 @@
 
         var fracUnit = p.fractionUnitType === '100g' ? 'por 100 g' : p.fractionUnitType === '100ml' ? 'por 100 mL' : 'por unidad';
         var shopifyUrl = '/search?q=' + encodeURIComponent(p.sku || p.name);
+        var safeImgUrl = typeof p.imageUrl === 'string' && /^https:\/\//i.test(p.imageUrl) ? p.imageUrl : '';
         return '<article class="dc-card" style="display:flex;flex-direction:column;gap:8px;padding:16px;">' +
-          (p.imageUrl ? '<img src="' + esc(p.imageUrl) + '" alt="' + esc(p.name) + '" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:contain;background:var(--surface,#F7F8FA);border-radius:8px;padding:8px;">' : '') +
+          (safeImgUrl ? '<img src="' + esc(safeImgUrl) + '" alt="' + esc(p.name) + '" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:contain;background:var(--surface,#F7F8FA);border-radius:8px;padding:8px;">' : '') +
           '<div style="display:flex;flex-wrap:wrap;gap:4px;">' + badges + '</div>' +
           '<div style="font-size:12px;color:var(--muted,#6B7280);">' + esc(p.dci) + ' · ' + esc(p.dosage) + '</div>' +
           '<h3 style="margin:0;font-size:16px;font-weight:600;color:var(--text,#222222);">' + esc(p.name) + '</h3>' +

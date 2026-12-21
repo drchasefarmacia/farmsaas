@@ -143,7 +143,13 @@ export function DispatchManager({
   function printConfidentialLabel() {
     if (!selectedOrder) return;
     const win = window.open('', '_blank', 'width=520,height=640');
-    if (!win) return;
+    if (!win) {
+      setFeedback({
+        type: 'err',
+        text: 'Tu navegador bloqueó la ventana de impresión. Permite ventanas emergentes para este sitio e inténtalo nuevamente.',
+      });
+      return;
+    }
     const coldBadge = selectedOrder.requires_cold_chain
       ? '<div style="background:#EFF6FF;border:2px solid #1D4ED8;color:#1E3A8A;padding:8px;font-weight:800;text-align:center;margin:10px 0;">CADENA DE FRÍO · MANTENER ENTRE 2 °C Y 8 °C</div>'
       : '<div style="background:#F7F8FA;border:1px solid #E5E7EB;color:#222;padding:6px;font-weight:700;text-align:center;margin:10px 0;">TEMPERATURA AMBIENTE · 15 °C A 25 °C</div>';
@@ -188,7 +194,7 @@ export function DispatchManager({
           <span className="text-[11px] font-semibold text-slate-500 uppercase">Rangos Normativos</span>
           <p className="text-sm font-bold text-slate-900 mt-2">Ambiente: 15–25 °C · Frío: 2–8 °C</p>
         </div>
-        <div className="bg-white rounded-xl border border-red-200 bg-[#FEF2F2] p-4">
+        <div className="rounded-xl border border-red-200 bg-[#FEF2F2] p-4">
           <span className="text-[11px] font-semibold text-[#D0090C] uppercase">Excursiones Detectadas</span>
           <p className="text-2xl font-bold text-[#D0090C] mt-1">{excursions}</p>
         </div>
@@ -209,13 +215,17 @@ export function DispatchManager({
         </div>
 
         {feedback && (
-          <div className={`p-3 rounded-lg text-xs border ${feedback.type === 'ok' ? 'bg-[#ECFDF5] border-green-200 text-[#166534]' : 'bg-[#FEF2F2] border-red-200 text-[#D0090C]'}`}>
+          <div
+            role={feedback.type === 'err' ? 'alert' : 'status'}
+            aria-live="polite"
+            className={`p-3 rounded-lg text-xs border ${feedback.type === 'ok' ? 'bg-[#ECFDF5] border-green-200 text-[#166534]' : 'bg-[#FEF2F2] border-red-200 text-[#D0090C]'}`}
+          >
             {feedback.text}
           </div>
         )}
 
         {orders.length === 0 ? (
-          <p className="text-xs text-slate-500">Aún no hay pedidos en `pharmacy_orders` para asociar un despacho. Cuando ingrese una receta o pedido, aparecerá aquí.</p>
+          <p className="text-xs text-[#6B7280]">Aún no hay pedidos registrados para asociar a un despacho. Cuando ingrese una receta o pedido, aparecerá aquí.</p>
         ) : (
           <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <label className="space-y-1">
@@ -321,8 +331,8 @@ export function DispatchManager({
         ) : (
           <div className="divide-y divide-slate-100">
             {logs.map((l) => (
-              <div key={l.id} className="p-4 flex items-center justify-between gap-4 text-xs">
-                <div className="space-y-1">
+              <div key={l.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div className="space-y-1 min-w-0">
                   <p className="font-semibold text-slate-800">
                     {l.pharmacy_orders?.order_number || l.order_id.slice(0, 8)} · {CHECKPOINT_LABEL[l.checkpoint] || l.checkpoint} · {l.temperature_c} °C / {l.humidity_pct}% HR
                   </p>

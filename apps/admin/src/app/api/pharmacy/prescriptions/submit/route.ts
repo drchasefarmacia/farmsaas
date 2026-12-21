@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { getCorsHeaders } from '@/lib/pharmacy-security';
+import {
+  getCorsHeaders,
+  hasValidFileMagicBytes,
+  isValidChileanRut,
+} from '@/lib/pharmacy-security';
 import { uploadPrivateFile } from '@/lib/storage';
 
 const ALLOWED_EXTENSIONS = new Set(['pdf', 'jpg', 'jpeg', 'png', 'webp']);
@@ -30,6 +34,13 @@ export async function POST(request: NextRequest) {
     if (!buyerRut || !buyerBirthDateStr || !buyerEmail || !buyerPhone || !branchCode || !file) {
       return NextResponse.json(
         { error: 'Faltan campos obligatorios o el archivo de receta médica.' },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+
+    if (!isValidChileanRut(buyerRut)) {
+      return NextResponse.json(
+        { error: 'Ingresa un RUT chileno válido (ej. 12.345.678-5).' },
         { status: 400, headers: corsHeaders }
       );
     }
@@ -84,6 +95,13 @@ export async function POST(request: NextRequest) {
     const safePath = `${branch.code}/${Date.now()}-${safeRut}.${ext}`;
     const arrayBuffer = await file.arrayBuffer();
 
+    if (!hasValidFileMagicBytes(arrayBuffer, ext)) {
+      return NextResponse.json(
+        { error: 'El archivo no coincide con un PDF, JPG, PNG o WEBP válido.' },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+
     let storedPath: string;
     try {
       const uploaded = await uploadPrivateFile({
@@ -94,8 +112,9 @@ export async function POST(request: NextRequest) {
       });
       storedPath = uploaded.storedPath;
     } catch (uploadErr: any) {
+      console.error('[prescriptions/submit] Upload error:', uploadErr);
       return NextResponse.json(
-        { error: 'Error al almacenar la receta en el repositorio privado.', details: uploadErr?.message },
+        { error: 'Error al almacenar la receta en el repositorio privado.' },
         { status: 500, headers: corsHeaders }
       );
     }

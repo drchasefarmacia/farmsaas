@@ -38,6 +38,7 @@ export function IspDocsManager({
 }) {
   const [docs, setDocs] = useState<IspDocRecord[]>(initialDocs);
   const [uploading, setUploading] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   async function handleUpload(e: React.FormEvent<HTMLFormElement>) {
@@ -75,12 +76,13 @@ export function IspDocsManager({
   }
 
   async function deleteDocument(id: string) {
-    if (!confirm('¿Eliminar este documento de la carpeta ISP?')) return;
     try {
       const res = await fetch(`/api/pharmacy/isp-docs/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'No se pudo eliminar.');
       setDocs((prev) => prev.filter((d) => d.id !== id));
+      setConfirmDeleteId(null);
+      setFeedback({ type: 'ok', text: 'Documento eliminado de la carpeta ISP.' });
     } catch (err: any) {
       setFeedback({ type: 'err', text: err.message });
     }
@@ -92,7 +94,11 @@ export function IspDocsManager({
         <h2 className="font-bold text-slate-900 text-sm">Subir documento controlado (PDF / JPG / PNG)</h2>
 
         {feedback && (
-          <div className={`p-3 rounded-lg text-xs border ${feedback.type === 'ok' ? 'bg-[#ECFDF5] border-green-200 text-[#166534]' : 'bg-[#FEF2F2] border-red-200 text-[#D0090C]'}`}>
+          <div
+            role={feedback.type === 'err' ? 'alert' : 'status'}
+            aria-live="polite"
+            className={`p-3 rounded-lg text-xs border ${feedback.type === 'ok' ? 'bg-[#ECFDF5] border-green-200 text-[#166534]' : 'bg-[#FEF2F2] border-red-200 text-[#D0090C]'}`}
+          >
             {feedback.text}
           </div>
         )}
@@ -165,12 +171,12 @@ export function IspDocsManager({
         ) : (
           <div className="divide-y divide-slate-100">
             {docs.map((d) => (
-              <div key={d.id} className="p-4 flex items-center justify-between gap-4 text-xs">
-                <div>
-                  <p className="font-semibold text-slate-900">
+              <div key={d.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div className="min-w-0">
+                  <p className="font-semibold text-[#222222] break-words">
                     [{d.doc_code} v{d.version}] {d.title}
                   </p>
-                  <p className="text-slate-500">
+                  <p className="text-[#6B7280] mt-0.5">
                     {d.pharmacy_branches?.name || 'Sucursal'} · Aprobado por DT: {d.approved_by_dt_name}
                     {d.valid_until ? ` · Vigencia hasta: ${d.valid_until}` : ''}
                   </p>
@@ -179,17 +185,37 @@ export function IspDocsManager({
                   <button
                     type="button"
                     onClick={() => openDocument(d.id)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#E5E7EB] text-[#222222] font-semibold hover:bg-[#F7F8FA]"
                   >
-                    <ExternalLink className="w-3.5 h-3.5" /> Ver
+                    <ExternalLink aria-hidden="true" className="w-3.5 h-3.5" /> Ver
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => deleteDocument(d.id)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 text-[#D0090C] font-semibold hover:bg-[#FEF2F2]"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  {confirmDeleteId === d.id ? (
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => deleteDocument(d.id)}
+                        className="min-h-[44px] px-3 rounded-lg bg-[#D0090C] text-white font-semibold hover:bg-[#A80709]"
+                      >
+                        Confirmar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="min-h-[44px] px-3 rounded-lg border border-[#E5E7EB] text-[#6B7280] font-semibold"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(d.id)}
+                      aria-label={`Eliminar documento ${d.title}`}
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-red-200 text-[#D0090C] font-semibold hover:bg-[#FEF2F2]"
+                    >
+                      <Trash2 aria-hidden="true" className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
