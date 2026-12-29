@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   CheckCircle2,
@@ -11,6 +11,7 @@ import {
   ExternalLink,
   AlertTriangle,
   Trash2,
+  X,
 } from 'lucide-react';
 
 interface PrescriptionReviewItem {
@@ -37,6 +38,12 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
   const [notes, setNotes] = useState('');
   const [priceClp, setPriceClp] = useState('');
   const [busy, setBusy] = useState(false);
+  const [previewModal, setPreviewModal] = useState<{
+    rut: string;
+    branch: string;
+    url: string;
+    isPdf: boolean;
+  } | null>(null);
   const [feedback, setFeedback] = useState<{
     id: string;
     message: string;
@@ -44,18 +51,40 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
     isError?: boolean;
   } | null>(null);
 
-  async function handleViewPrescription(id: string) {
+  useEffect(() => {
+    if (!previewModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPreviewModal(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [previewModal]);
+
+  async function handleViewPrescription(r: PrescriptionReviewItem) {
     setBusy(true);
     setFeedback(null);
     try {
-      const res = await fetch(`/api/pharmacy/prescriptions/${id}/review`);
+      const res = await fetch(`/api/pharmacy/prescriptions/${r.id}/review`);
       const text = await res.text();
       let data: any = {};
       try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text || `Error HTTP ${res.status}` }; }
       if (!res.ok) throw new Error(data.error || `No fue posible abrir la receta (HTTP ${res.status}).`);
-      window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+      const isPdf =
+        r.prescription_format === 'electronica' ||
+        /\.pdf(\?|$)/i.test(r.encrypted_file_path || '');
+      setPreviewModal({
+        rut: r.buyer_rut,
+        branch: r.pharmacy_branches?.name || 'Sucursal',
+        url: data.signedUrl,
+        isPdf,
+      });
     } catch (err: any) {
-      setFeedback({ id, message: err.message, isError: true });
+      setFeedback({ id: r.id, message: err.message, isError: true });
     } finally {
       setBusy(false);
     }
@@ -160,7 +189,7 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => handleViewPrescription(r.id)}
+                    onClick={() => handleViewPrescription(r)}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
@@ -323,6 +352,66 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
           </div>
         );
       })}
+
+      {previewModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="rx-preview-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPreviewModal(null);
+          }}
+        >
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h3 id="rx-preview-title" className="text-sm font-bold text-slate-900 truncate">
+                  Receta Médica — RUT {previewModal.rut}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  {previewModal.branch} · Enlace temporal cifrado (5 min)
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href={previewModal.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  Abrir aparte
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewModal(null)}
+                  aria-label="Cerrar visor de receta"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-[#D0090C] text-slate-600 cursor-pointer"
+                >
+                  <X className="w-5 h-5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-4 bg-slate-50 overflow-auto flex-1 flex items-center justify-center">
+              {previewModal.isPdf ? (
+                <iframe
+                  src={previewModal.url}
+                  title={`Receta médica RUT ${previewModal.rut}`}
+                  className="w-full h-[74vh] rounded-lg border border-slate-200 bg-white"
+                />
+              ) : (
+                <img
+                  src={previewModal.url}
+                  alt={`Receta médica digitalizada de RUT ${previewModal.rut}`}
+                  className="max-h-[74vh] w-auto max-w-full rounded-lg border border-slate-200 bg-white object-contain"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
