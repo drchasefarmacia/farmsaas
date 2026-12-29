@@ -98,21 +98,6 @@
     </div>
   {% endif %}
 
-  {% if condicion == 'receta_cheque' %}
-    <div class="dc-alert dc-alert--danger" style="margin-top:14px;">
-      <strong>Solo venta en local:</strong> Los medicamentos con Receta Cheque no están autorizados para venta electrónica (Art. 87° E).
-    </div>
-  {% elsif condicion != 'venta_directa' %}
-    <div class="dc-alert dc-alert--warning" style="margin-top:14px;">
-      <strong>Requiere receta médica y retiro en sucursal autorizada:</strong> Sube tu receta para revisión del Químico Farmacéutico antes del pago. Se verificará identidad y mayoría de edad al retirar.
-      <div style="margin-top:12px;">
-        <button type="button" data-dc-open-rx-modal class="dc-btn" style="display:inline-flex;align-items:center;cursor:pointer;">
-          Subir receta médica (revisión QF)
-        </button>
-      </div>
-    </div>
-  {% endif %}
-
   {% comment %}
     Sección I.3.4 RM 2271: Información de posología y advertencias SOLO en medicamentos de venta directa.
   {% endcomment %}
