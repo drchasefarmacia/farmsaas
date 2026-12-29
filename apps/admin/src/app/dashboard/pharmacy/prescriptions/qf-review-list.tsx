@@ -103,12 +103,18 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
       try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text || `Error HTTP ${res.status}` }; }
       if (!res.ok) throw new Error(data.error || `Error al registrar visación (HTTP ${res.status}).`);
 
+      const emailInfo = data.email?.sent
+        ? ' Correo enviado al cliente.'
+        : data.email?.reason
+        ? ` (Aviso correo: ${data.email.reason})`
+        : '';
+
       setFeedback({
         id,
         message:
           qfStatus === 'RECHAZADA'
-            ? 'Solicitud rechazada y registrada.'
-            : `Visación ${qfStatus} registrada. Draft Order Shopify generado (${data.draftOrder?.mode || 'ok'}).`,
+            ? `Solicitud rechazada y registrada.${emailInfo}`
+            : `Visación ${qfStatus} registrada. Draft Order Shopify generado (${data.draftOrder?.mode || 'ok'}).${emailInfo}`,
         invoiceUrl: data.draftOrder?.invoiceUrl,
       });
       setActiveId(null);
