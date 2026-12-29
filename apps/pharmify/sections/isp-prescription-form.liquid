@@ -122,6 +122,7 @@
   <form id="isp-rx-form" enctype="multipart/form-data" style="display:grid;gap:16px;">
     <input type="hidden" name="product_title" value="{{ product.title | default: 'Solicitud desde portal de recetas' | escape }}">
     <input type="hidden" name="product_sku" value="{{ product.selected_or_first_available_variant.sku | escape }}">
+    <input type="hidden" name="product_price_clp" value="{{ product.selected_or_first_available_variant.price | default: 0 | divided_by: 100 | round }}">
 
     <div>
       <label for="isp-rx-name" class="dc-label">Nombre completo del paciente / adquirente *</label>

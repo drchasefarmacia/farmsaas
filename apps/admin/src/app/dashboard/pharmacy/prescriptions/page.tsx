@@ -8,7 +8,7 @@ export default async function PrescriptionsReviewPage() {
   const supabase = await createClient();
   const { data: reviews } = await supabase
     .from('prescriptions_qf_review')
-    .select('*, pharmacy_branches(code, name)')
+    .select('*, pharmacy_branches(code, name), pharmacy_orders(total_clp)')
     .order('created_at', { ascending: false })
     .limit(50);
 

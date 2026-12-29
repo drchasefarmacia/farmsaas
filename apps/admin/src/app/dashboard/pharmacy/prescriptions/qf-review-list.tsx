@@ -22,6 +22,7 @@ interface PrescriptionReviewItem {
   encrypted_file_path?: string | null;
   created_at: string;
   pharmacy_branches?: { code: string; name: string } | null;
+  pharmacy_orders?: { total_clp?: number | null } | null;
 }
 
 interface QfReviewListProps {
@@ -34,7 +35,7 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
   const [activeId, setActiveId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
-  const [priceClp, setPriceClp] = useState('9990');
+  const [priceClp, setPriceClp] = useState('');
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{
     id: string;
@@ -167,6 +168,8 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
                     onClick={() => {
                       setActiveId(isEditing ? null : r.id);
                       setNotes(r.qf_notes || '');
+                      const orderTotal = Number(r.pharmacy_orders?.total_clp || 0);
+                      setPriceClp(orderTotal > 0 ? String(Math.round(orderTotal)) : '');
                     }}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer"
                   >

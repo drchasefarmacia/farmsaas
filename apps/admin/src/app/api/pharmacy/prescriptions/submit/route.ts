@@ -30,6 +30,8 @@ export async function POST(request: NextRequest) {
     const buyerPhone = String(formData.get('buyer_phone') || '').trim();
     const branchCode = String(formData.get('branch_code') || '').trim();
     const productTitle = String(formData.get('product_title') || 'Medicamento con receta').trim();
+    const rawPriceClp = Number(formData.get('product_price_clp') || 0);
+    const productPriceClp = Number.isFinite(rawPriceClp) && rawPriceClp > 0 ? Math.round(rawPriceClp) : 0;
     const file = formData.get('prescription_file') as File | null;
 
     if (!buyerRut || !buyerBirthDateStr || !buyerEmail || !buyerPhone || !branchCode || !file) {
@@ -130,7 +132,7 @@ export async function POST(request: NextRequest) {
         buyer_phone: buyerPhone,
         delivery_type: 'pickup',
         requires_prescription: true,
-        total_clp: 0,
+        total_clp: productPriceClp,
         status: 'pending_qf_review',
       })
       .select('id')
