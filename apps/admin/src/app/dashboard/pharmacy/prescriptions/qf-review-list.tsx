@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   ExternalLink,
   AlertTriangle,
+  Trash2,
 } from 'lucide-react';
 
 interface PrescriptionReviewItem {
@@ -31,6 +32,7 @@ interface QfReviewListProps {
 export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps) {
   const router = useRouter();
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
   const [priceClp, setPriceClp] = useState('9990');
   const [busy, setBusy] = useState(false);
@@ -51,6 +53,27 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
       try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text || `Error HTTP ${res.status}` }; }
       if (!res.ok) throw new Error(data.error || `No fue posible abrir la receta (HTTP ${res.status}).`);
       window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+    } catch (err: any) {
+      setFeedback({ id, message: err.message, isError: true });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDelete(id: string) {
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const res = await fetch(`/api/pharmacy/prescriptions/${id}`, {
+        method: 'DELETE',
+      });
+      const text = await res.text();
+      let data: any = {};
+      try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text || `Error HTTP ${res.status}` }; }
+      if (!res.ok) throw new Error(data.error || `No fue posible eliminar la receta (HTTP ${res.status}).`);
+      setConfirmDeleteId(null);
+      if (activeId === id) setActiveId(null);
+      router.refresh();
     } catch (err: any) {
       setFeedback({ id, message: err.message, isError: true });
     } finally {
@@ -172,6 +195,39 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
                     CRITERIO Q.F.
                   </span>
                 )}
+
+                {confirmDeleteId === r.id ? (
+                  <div className="inline-flex items-center gap-1.5 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1">
+                    <span className="text-[11px] font-semibold text-rose-800">¿Eliminar?</span>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => handleDelete(r.id)}
+                      className="px-2 py-1 rounded bg-[#D0090C] hover:bg-[#B0070A] text-white font-semibold cursor-pointer disabled:opacity-50"
+                    >
+                      Sí, borrar
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="px-2 py-1 rounded bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold cursor-pointer"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setConfirmDeleteId(r.id)}
+                    aria-label={`Eliminar receta de RUT ${r.buyer_rut}`}
+                    title="Eliminar receta de la base de datos"
+                    className="inline-flex items-center justify-center p-2 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-[#D0090C] text-slate-500 cursor-pointer disabled:opacity-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )}
               </div>
             </div>
 
@@ -234,6 +290,8 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
 
             {feedback?.id === r.id && (
               <div
+                role={feedback.isError ? 'alert' : 'status'}
+                aria-live="polite"
                 className={`p-3 rounded-lg flex flex-wrap items-center justify-between gap-2 ${
                   feedback.isError
                     ? 'bg-rose-50 text-rose-800 border border-rose-200'
