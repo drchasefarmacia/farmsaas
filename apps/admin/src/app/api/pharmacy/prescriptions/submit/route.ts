@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
+  escapeHtml,
   getCorsHeaders,
   hasValidFileMagicBytes,
   isValidChileanRut,
+  sendPharmacyEmail,
 } from '@/lib/pharmacy-security';
 import { isAdultAtLeast18 } from '@farmacia-isp/rules';
 import { uploadPrivateFile } from '@/lib/storage';
@@ -76,7 +78,7 @@ export async function POST(request: NextRequest) {
     // Resolver sucursal autorizada por código (obligatorio)
     const { data: branch, error: branchErr } = await supabase
       .from('pharmacy_branches')
-      .select('id, code, name')
+      .select('id, code, name, address, commune')
       .eq('code', branchCode)
       .eq('is_active', true)
       .maybeSingle();
@@ -166,8 +168,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const branchLabel = branch.address
+      ? `${branch.name} (${branch.address}, ${branch.commune || ''})`
+      : branch.name;
+
+    const emailResult = await sendPharmacyEmail({
+      to: buyerEmail,
+      subject: `Recibimos tu receta médica — Farmacias Dr. Chase (${orderNumber})`,
+      html: `
+        <div style="font-family:Inter,Arial,sans-serif;color:#222222;max-width:560px;margin:0 auto;">
+          <h2 style="color:#D0090C;">Recibimos tu receta médica</h2>
+          <p>Hola ${escapeHtml(buyerFullName || 'Paciente')},</p>
+          <p>Te confirmamos que recibimos tu solicitud <strong>${escapeHtml(orderNumber)}</strong> para <strong>${escapeHtml(productTitle)}</strong>.</p>
+          <p>Nuestro Químico Farmacéutico la estará validando y, una vez aprobada, recibirás el <strong>enlace de pago en este mismo correo en las próximas horas</strong>.</p>
+          <p><strong>Sucursal seleccionada para retiro:</strong> ${escapeHtml(branchLabel)}</p>
+          <p style="font-size:13px;color:#6B7280;">Recuerda que al momento del retiro en farmacia se verificará tu cédula de identidad (solo mayores de 18 años) y la receta física original si corresponde (RM 2271 ISP).</p>
+        </div>
+      `,
+    });
+
     return NextResponse.json(
-      { ok: true, reviewId: review.id, orderNumber },
+      { ok: true, reviewId: review.id, orderNumber, emailSent: emailResult.sent },
       { status: 201, headers: corsHeaders }
     );
   } catch (err: any) {

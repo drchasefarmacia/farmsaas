@@ -274,7 +274,7 @@
       if (!res.ok) throw new Error(data.error || 'No fue posible registrar la receta.');
 
       statusEl.className = 'dc-alert dc-alert--success';
-      statusEl.textContent = 'Receta recibida correctamente (Código: ' + data.reviewId + '). Cuando el Químico Farmacéutico la apruebe, recibirás el enlace de pago en tu correo.';
+      statusEl.textContent = '¡Receta recibida correctamente! (Código: ' + (data.orderNumber || data.reviewId) + '). Tu receta se estará validando por nuestro Químico Farmacéutico y recibirás el enlace de pago en tu correo electrónico en las próximas horas. También te enviamos un correo de confirmación.';
       form.reset();
     } catch (err) {
       statusEl.className = 'dc-alert dc-alert--danger';
