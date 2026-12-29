@@ -103,11 +103,11 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
       try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text || `Error HTTP ${res.status}` }; }
       if (!res.ok) throw new Error(data.error || `Error al registrar visación (HTTP ${res.status}).`);
 
-      const emailInfo = data.email?.sent
+      const emailInfo = data.emailSent
         ? ' Correo enviado al cliente.'
-        : data.email?.reason
-        ? ` (Aviso correo: ${data.email.reason})`
-        : '';
+        : data.emailNote
+        ? ` (Aviso correo: ${data.emailNote})`
+        : ' (Correo no enviado: sin correo de cliente registrado)';
 
       setFeedback({
         id,
