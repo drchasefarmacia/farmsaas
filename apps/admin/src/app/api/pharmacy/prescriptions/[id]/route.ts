@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireStaffRole } from '@/lib/pharmacy-security';
-import { deletePrivateFile } from '@/lib/storage';
+import { deletePrivateFile, parseStoredPaths } from '@/lib/storage';
 
 /**
  * Elimina una solicitud de receta de la base de datos (y su archivo privado en R2/Supabase
@@ -40,10 +40,11 @@ export async function DELETE(
       return NextResponse.json({ error: 'Solicitud de receta no encontrada.' }, { status: 404 });
     }
 
-    // 1. Limpiar archivo privado en Cloudflare R2 o Supabase Storage (no bloqueante)
-    if (review.encrypted_file_path) {
+    // 1. Limpiar archivo(s) privado(s) en Cloudflare R2 o Supabase Storage (no bloqueante)
+    const storedPaths = parseStoredPaths(review.encrypted_file_path);
+    for (const filePath of storedPaths) {
       try {
-        await deletePrivateFile('prescriptions', review.encrypted_file_path);
+        await deletePrivateFile('prescriptions', filePath);
       } catch (storageErr) {
         console.error('[prescriptions DELETE] Error eliminando archivo privado:', storageErr);
       }

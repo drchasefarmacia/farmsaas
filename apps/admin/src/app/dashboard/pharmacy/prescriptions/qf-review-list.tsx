@@ -41,8 +41,8 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
   const [previewModal, setPreviewModal] = useState<{
     rut: string;
     branch: string;
-    url: string;
-    isPdf: boolean;
+    files: Array<{ url: string; isPdf: boolean; label: string }>;
+    activeIndex: number;
   } | null>(null);
   const [feedback, setFeedback] = useState<{
     id: string;
@@ -74,14 +74,18 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
       let data: any = {};
       try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text || `Error HTTP ${res.status}` }; }
       if (!res.ok) throw new Error(data.error || `No fue posible abrir la receta (HTTP ${res.status}).`);
-      const isPdf =
+      const fallbackIsPdf =
         r.prescription_format === 'electronica' ||
         /\.pdf(\?|$)/i.test(r.encrypted_file_path || '');
+      const files =
+        Array.isArray(data.files) && data.files.length > 0
+          ? data.files
+          : [{ url: data.signedUrl, isPdf: fallbackIsPdf, label: 'Receta médica' }];
       setPreviewModal({
         rut: r.buyer_rut,
         branch: r.pharmacy_branches?.name || 'Sucursal',
-        url: data.signedUrl,
-        isPdf,
+        files,
+        activeIndex: 0,
       });
     } catch (err: any) {
       setFeedback({ id: r.id, message: err.message, isError: true });
@@ -174,6 +178,11 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
                   <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700">
                     {r.prescription_format}
                   </span>
+                  {r.encrypted_file_path?.trim().startsWith('[') && (
+                    <span className="px-2 py-0.5 rounded bg-[#FEF2F2] text-[#D0090C] font-semibold border border-red-200">
+                      2 recetas
+                    </span>
+                  )}
                   {criterioHits > 0 && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200">
                       <AlertTriangle className="w-3 h-3" />
@@ -202,7 +211,7 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
                     type="button"
                     onClick={() => {
                       setActiveId(isEditing ? null : r.id);
-                      setNotes(r.qf_notes || '');
+                      setNotes('');
                       const orderTotal = Number(r.pharmacy_orders?.total_clp || 0);
                       setPriceClp(orderTotal > 0 ? String(Math.round(orderTotal)) : '');
                     }}
@@ -280,7 +289,7 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
                       type="text"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Ej: Receta válida, dosis confirmada / Justificación tratamiento crónico / Motivo rechazo..."
+                      placeholder="Escribe tu observación (ej. Receta válida, bajo criterio Q.F., receta ilegible...)"
                       className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800"
                     />
                   </div>
@@ -353,7 +362,9 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
         );
       })}
 
-      {previewModal && (
+      {previewModal && (() => {
+        const currentFile = previewModal.files[previewModal.activeIndex] || previewModal.files[0];
+        return (
         <div
           role="dialog"
           aria-modal="true"
@@ -374,8 +385,28 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
+                {previewModal.files.length > 1 && (
+                  <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50" role="tablist" aria-label="Recetas adjuntas">
+                    {previewModal.files.map((f, idx) => (
+                      <button
+                        key={f.label}
+                        type="button"
+                        role="tab"
+                        aria-selected={previewModal.activeIndex === idx}
+                        onClick={() => setPreviewModal({ ...previewModal, activeIndex: idx })}
+                        className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                          previewModal.activeIndex === idx
+                            ? 'bg-[#D0090C] text-white'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <a
-                  href={previewModal.url}
+                  href={currentFile.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold"
@@ -395,23 +426,24 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
             </div>
 
             <div className="p-4 bg-slate-50 overflow-auto flex-1 flex items-center justify-center">
-              {previewModal.isPdf ? (
+              {currentFile.isPdf ? (
                 <iframe
-                  src={previewModal.url}
-                  title={`Receta médica RUT ${previewModal.rut}`}
+                  src={currentFile.url}
+                  title={`${currentFile.label} RUT ${previewModal.rut}`}
                   className="w-full h-[74vh] rounded-lg border border-slate-200 bg-white"
                 />
               ) : (
                 <img
-                  src={previewModal.url}
-                  alt={`Receta médica digitalizada de RUT ${previewModal.rut}`}
+                  src={currentFile.url}
+                  alt={`${currentFile.label} de RUT ${previewModal.rut}`}
                   className="max-h-[74vh] w-auto max-w-full rounded-lg border border-slate-200 bg-white object-contain"
                 />
               )}
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

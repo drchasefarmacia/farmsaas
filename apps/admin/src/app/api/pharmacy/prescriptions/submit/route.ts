@@ -35,6 +35,9 @@ export async function POST(request: NextRequest) {
     const rawPriceClp = Number(formData.get('product_price_clp') || 0);
     const productPriceClp = Number.isFinite(rawPriceClp) && rawPriceClp > 0 ? Math.round(rawPriceClp) : 0;
     const file = formData.get('prescription_file') as File | null;
+    const rawFile2 = formData.get('prescription_file_2') as File | null;
+    const file2 = rawFile2 && rawFile2.size > 0 ? rawFile2 : null;
+    const filesToProcess = file ? (file2 ? [file, file2] : [file]) : [];
 
     if (!buyerRut || !buyerBirthDateStr || !buyerEmail || !buyerPhone || !branchCode || !file) {
       return NextResponse.json(
@@ -50,20 +53,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validación de archivo (tipo y tamaño máximo 10 MB)
+    // Validación de archivos (tipo y tamaño máximo 10 MB por archivo)
+    for (let i = 0; i < filesToProcess.length; i++) {
+      const f = filesToProcess[i];
+      const fExt = (f.name.split('.').pop() || '').toLowerCase();
+      if (!ALLOWED_EXTENSIONS.has(fExt)) {
+        return NextResponse.json(
+          { error: `Formato no permitido en la receta ${i + 1}. Adjunta en PDF, JPG, PNG o WEBP.` },
+          { status: 400, headers: corsHeaders }
+        );
+      }
+      if (f.size <= 0 || f.size > MAX_FILE_BYTES) {
+        return NextResponse.json(
+          { error: `La receta ${i + 1} supera el tamaño máximo de 10 MB.` },
+          { status: 400, headers: corsHeaders }
+        );
+      }
+    }
     const ext = (file.name.split('.').pop() || '').toLowerCase();
-    if (!ALLOWED_EXTENSIONS.has(ext)) {
-      return NextResponse.json(
-        { error: 'Formato no permitido. Adjunta la receta en PDF, JPG, PNG o WEBP.' },
-        { status: 400, headers: corsHeaders }
-      );
-    }
-    if (file.size <= 0 || file.size > MAX_FILE_BYTES) {
-      return NextResponse.json(
-        { error: 'El archivo de receta debe pesar máximo 10 MB.' },
-        { status: 400, headers: corsHeaders }
-      );
-    }
 
     // Validación estricta mayoría de edad (RM 2271)
     if (!isAdultAtLeast18(new Date(buyerBirthDateStr))) {
@@ -90,34 +97,44 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Subir receta al repositorio privado (Cloudflare R2 si está configurado, o Supabase Storage)
+    // Subir receta(s) al repositorio privado (Cloudflare R2 si está configurado, o Supabase Storage)
     const safeRut = buyerRut.replace(/[^0-9kK]/g, '') || 'rut';
-    const safePath = `${branch.code}/${Date.now()}-${safeRut}.${ext}`;
-    const arrayBuffer = await file.arrayBuffer();
+    const stamp = Date.now();
+    const uploadedPaths: string[] = [];
 
-    if (!hasValidFileMagicBytes(arrayBuffer, ext)) {
-      return NextResponse.json(
-        { error: 'El archivo no coincide con un PDF, JPG, PNG o WEBP válido.' },
-        { status: 400, headers: corsHeaders }
-      );
+    for (let i = 0; i < filesToProcess.length; i++) {
+      const f = filesToProcess[i];
+      const fExt = (f.name.split('.').pop() || '').toLowerCase();
+      const suffix = filesToProcess.length > 1 ? `-${i + 1}` : '';
+      const safePath = `${branch.code}/${stamp}-${safeRut}${suffix}.${fExt}`;
+      const arrayBuffer = await f.arrayBuffer();
+
+      if (!hasValidFileMagicBytes(arrayBuffer, fExt)) {
+        return NextResponse.json(
+          { error: `La receta ${i + 1} no coincide con un PDF, JPG, PNG o WEBP válido.` },
+          { status: 400, headers: corsHeaders }
+        );
+      }
+
+      try {
+        const uploaded = await uploadPrivateFile({
+          folder: 'prescriptions',
+          relativePath: safePath,
+          data: arrayBuffer,
+          contentType: f.type || 'application/octet-stream',
+        });
+        uploadedPaths.push(uploaded.storedPath);
+      } catch (uploadErr: any) {
+        console.error('[prescriptions/submit] Upload error:', uploadErr);
+        return NextResponse.json(
+          { error: 'Error al almacenar la receta en el repositorio privado.' },
+          { status: 500, headers: corsHeaders }
+        );
+      }
     }
 
-    let storedPath: string;
-    try {
-      const uploaded = await uploadPrivateFile({
-        folder: 'prescriptions',
-        relativePath: safePath,
-        data: arrayBuffer,
-        contentType: file.type || 'application/octet-stream',
-      });
-      storedPath = uploaded.storedPath;
-    } catch (uploadErr: any) {
-      console.error('[prescriptions/submit] Upload error:', uploadErr);
-      return NextResponse.json(
-        { error: 'Error al almacenar la receta en el repositorio privado.' },
-        { status: 500, headers: corsHeaders }
-      );
-    }
+    const storedPath =
+      uploadedPaths.length > 1 ? JSON.stringify(uploadedPaths) : uploadedPaths[0];
 
     // Crear orden preliminar pendiente de visación QF (sin cobro todavía)
     const orderNumber = `RX-${Date.now()}`;

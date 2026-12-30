@@ -6,7 +6,7 @@ import {
   sendPharmacyEmail,
 } from '@/lib/pharmacy-security';
 import { createApprovedPrescriptionDraftOrder } from '@/lib/integrations/shopify';
-import { getSignedPrivateUrl } from '@/lib/storage';
+import { getSignedPrivateUrl, parseStoredPaths } from '@/lib/storage';
 
 /**
  * GET: Genera URL firmada temporal (5 min) para visualizar la receta cifrada.
@@ -38,8 +38,19 @@ export async function GET(
   }
 
   try {
-    const signedUrl = await getSignedPrivateUrl('prescriptions', review.encrypted_file_path, 300);
-    return NextResponse.json({ signedUrl, expiresInSeconds: 300 });
+    const paths = parseStoredPaths(review.encrypted_file_path);
+    const files = await Promise.all(
+      paths.map(async (storedPath, idx) => ({
+        url: await getSignedPrivateUrl('prescriptions', storedPath, 300),
+        isPdf: /\.pdf(\?|$)/i.test(storedPath),
+        label: paths.length > 1 ? `Receta ${idx + 1}` : 'Receta médica',
+      }))
+    );
+    return NextResponse.json({
+      signedUrl: files[0]?.url || '',
+      files,
+      expiresInSeconds: 300,
+    });
   } catch (signErr: any) {
     return NextResponse.json(
       { error: 'No fue posible generar URL segura de la receta.', details: signErr?.message },
@@ -128,11 +139,18 @@ export async function PATCH(
     });
   }
 
+  const baseNotes = String(review.qf_notes || '').trim();
+  const combinedNotes = qfNotes
+    ? baseNotes && !baseNotes.includes('Obs. QF:')
+      ? `${baseNotes} — Obs. QF: ${qfNotes}`
+      : qfNotes
+    : baseNotes;
+
   const { error: updateReviewErr } = await supabase
     .from('prescriptions_qf_review')
     .update({
       qf_status: qfStatus,
-      qf_notes: qfNotes || review.qf_notes,
+      qf_notes: combinedNotes,
       final_branch_qf_user_id: auth.userId,
       reviewed_at: nowIso,
     })

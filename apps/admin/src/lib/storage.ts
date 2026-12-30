@@ -301,6 +301,26 @@ export async function getSignedPrivateUrl(
 }
 
 /**
+ * Interpreta `encrypted_file_path` soportando tanto una ruta única (string)
+ * como múltiples rutas serializadas en JSON array (ej. 2 recetas adjuntas).
+ */
+export function parseStoredPaths(raw?: string | null): string[] {
+  if (!raw) return [];
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((p): p is string => typeof p === 'string' && p.length > 0);
+      }
+    } catch {
+      // Fallback a ruta única si no es JSON válido
+    }
+  }
+  return [trimmed];
+}
+
+/**
  * Elimina un archivo privado de Cloudflare R2 o de Supabase Storage según su prefijo.
  */
 export async function deletePrivateFile(

@@ -162,8 +162,13 @@
     </div>
 
     <div>
-      <label for="isp-rx-file" class="dc-label">Adjuntar receta médica (PDF, JPG o PNG — transmisión cifrada) *</label>
+      <label for="isp-rx-file" class="dc-label">Adjuntar receta médica 1 (PDF, JPG o PNG — transmisión cifrada) *</label>
       <input id="isp-rx-file" type="file" name="prescription_file" accept=".pdf,image/jpeg,image/png,image/webp" required style="width:100%;min-height:48px;padding:10px 14px;border:1.5px dashed var(--action,#D0090C);border-radius:var(--radius,8px);background:var(--surface-soft,#FEF2F2);font-size:14px;color:var(--text,#222222);">
+    </div>
+
+    <div>
+      <label for="isp-rx-file-2" class="dc-label">Adjuntar segunda receta médica (opcional — sin volver a ingresar tus datos)</label>
+      <input id="isp-rx-file-2" type="file" name="prescription_file_2" accept=".pdf,image/jpeg,image/png,image/webp" style="width:100%;min-height:48px;padding:10px 14px;border:1.5px dashed var(--border,#D1D5DB);border-radius:var(--radius,8px);background:var(--surface,#F7F8FA);font-size:14px;color:var(--text,#222222);">
     </div>
 
     <label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--muted,#6B7280);cursor:pointer;">
@@ -242,10 +247,17 @@
     }
 
     const fileInput = document.getElementById('isp-rx-file');
+    const fileInput2 = document.getElementById('isp-rx-file-2');
     const selectedFile = fileInput && fileInput.files && fileInput.files[0];
+    const selectedFile2 = fileInput2 && fileInput2.files && fileInput2.files[0];
     if (selectedFile && selectedFile.size > 10 * 1024 * 1024) {
       statusEl.className = 'dc-alert dc-alert--danger';
-      statusEl.textContent = 'El archivo de la receta supera el límite de 10 MB. Sube una imagen o PDF más liviano.';
+      statusEl.textContent = 'La receta 1 supera el límite de 10 MB. Sube una imagen o PDF más liviano.';
+      return;
+    }
+    if (selectedFile2 && selectedFile2.size > 10 * 1024 * 1024) {
+      statusEl.className = 'dc-alert dc-alert--danger';
+      statusEl.textContent = 'La segunda receta supera el límite de 10 MB. Sube una imagen o PDF más liviano.';
       return;
     }
 
