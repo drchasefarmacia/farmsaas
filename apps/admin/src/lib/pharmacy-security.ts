@@ -97,7 +97,7 @@ export async function sendPharmacyEmail(params: {
 
   const from =
     process.env.RESEND_FROM_EMAIL ||
-    'Farmacias Dr. Chase <notificaciones@drchase.cl>';
+    'Farmacias Dr Chase <notificaciones@drchase.cl>';
 
   try {
     const res = await fetch('https://api.resend.com/emails', {

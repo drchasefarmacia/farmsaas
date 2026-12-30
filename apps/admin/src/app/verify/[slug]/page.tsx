@@ -55,7 +55,7 @@ export default async function VerifyCertificatePage({ params }: VerifyPageProps)
   const currentYear = new Date().getFullYear();
 
   // QR Code URL via free public generator
-  const currentUrl = `https://proteccion-datos-admin.vercel.app/verify/${typedTenant.slug}`;
+  const currentUrl = `${process.env.NEXT_PUBLIC_WIDGET_URL || 'https://farmsaas-delta.vercel.app'}/verify/${typedTenant.slug}`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
     currentUrl
   )}&bgcolor=ffffff&color=1e3a8a&margin=6`;

@@ -37,7 +37,7 @@ export function CertificateViewer({ tenants }: CertificateViewerProps) {
     );
   }
 
-  const verifyUrl = `https://proteccion-datos-admin.vercel.app/verify/${selectedTenant.slug}`;
+  const verifyUrl = `${process.env.NEXT_PUBLIC_WIDGET_URL || 'https://farmsaas-delta.vercel.app'}/verify/${selectedTenant.slug}`;
   const trustBadgeSnippet = `<!-- Sello de Confianza Ley 21.719 -->\n<div id="ley21719-trust-badge" data-tenant="${selectedTenant.slug}"></div>`;
   const htmlBadgeSnippet = `<!-- Distintivo HTML Directo Ley 21.719 -->\n<a href="${verifyUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:20px;text-decoration:none;font-family:sans-serif;font-size:11px;color:#1e3a8a;font-weight:600;">\n  <span style="color:#2563eb;font-size:14px;">🛡️</span> Empresa Verificada — Ley N° 21.719\n</a>`;
 

@@ -211,7 +211,7 @@ async function sendAcknowledgementEmail({
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: process.env.EMAIL_FROM || 'proteccion-datos@webunica.cl',
+      from: process.env.RESEND_FROM_EMAIL || process.env.EMAIL_FROM || 'Farmacias Dr Chase <notificaciones@drchase.cl>',
       to: [to],
       subject: `Acuse de recibo — Solicitud de derechos Ley 21.719 (${storeName})`,
       html: `
@@ -259,7 +259,7 @@ async function sendDpoAlertEmail({
     block: 'Bloqueo Temporal de Datos',
   };
 
-  const portalUrl = process.env.NEXT_PUBLIC_WIDGET_URL || 'https://proteccion-datos-admin.vercel.app';
+  const portalUrl = process.env.NEXT_PUBLIC_WIDGET_URL || 'https://farmsaas-delta.vercel.app';
 
   await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -268,7 +268,7 @@ async function sendDpoAlertEmail({
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: process.env.EMAIL_FROM || 'proteccion-datos@webunica.cl',
+      from: process.env.RESEND_FROM_EMAIL || process.env.EMAIL_FROM || 'Farmacias Dr Chase <notificaciones@drchase.cl>',
       to: [to],
       subject: `🚨 [ALERTA DPO] Nueva solicitud ARSOP+ (${storeName}) — ${typeMap[requestType] || requestType}`,
       html: `

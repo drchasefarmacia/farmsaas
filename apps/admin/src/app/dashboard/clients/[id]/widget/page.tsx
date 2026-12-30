@@ -41,8 +41,8 @@ export default async function ClientWidgetPage({ params }: ClientWidgetPageProps
   }
 
   const tenant = tenantData as Tenant;
-  const widgetUrl = process.env.NEXT_PUBLIC_WIDGET_URL || 'https://proteccion-datos-admin.vercel.app';
-  const primaryColor = tenant.config?.banner?.primaryColor || '#2563eb';
+  const widgetUrl = process.env.NEXT_PUBLIC_WIDGET_URL || 'https://farmsaas-delta.vercel.app';
+  const primaryColor = tenant.config?.banner?.primaryColor || '#D0090C';
   const badgePosition = tenant.config?.banner?.badgePosition || 'middle-right';
   const badgeStyle = tenant.config?.banner?.badgeStyle || 'retracted';
 

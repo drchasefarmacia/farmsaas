@@ -290,9 +290,9 @@
     const fd = new FormData(form);
     const dob = new Date(fd.get('buyer_birth_date'));
     const today = new Date();
-    let age = today.getFullYear() - dob.getFullYear();
-    const m = today.getMonth() - dob.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+    let age = today.getUTCFullYear() - dob.getUTCFullYear();
+    const m = today.getUTCMonth() - dob.getUTCMonth();
+    if (m < 0 || (m === 0 && today.getUTCDate() < dob.getUTCDate())) age--;
 
     if (isNaN(age) || age < 18) {
       statusEl.className = 'dc-alert dc-alert--danger';

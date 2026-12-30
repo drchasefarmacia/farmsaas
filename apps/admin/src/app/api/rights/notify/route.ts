@@ -239,7 +239,7 @@ export async function POST(request: NextRequest) {
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              from: process.env.EMAIL_FROM || 'proteccion-datos@webunica.cl',
+              from: process.env.RESEND_FROM_EMAIL || process.env.EMAIL_FROM || 'Farmacias Dr Chase <notificaciones@drchase.cl>',
               to: [reqData.requester_email],
               subject: emailSubject,
               html: emailHtml,

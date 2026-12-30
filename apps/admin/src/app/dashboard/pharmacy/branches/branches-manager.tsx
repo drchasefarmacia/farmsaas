@@ -31,7 +31,7 @@ const EMPTY_FORM = {
   commune: '',
   region: '',
   phone: '+56 9 0000 0000',
-  email: 'contacto@farmaciasdrchase.cl',
+  email: 'contacto@drchase.cl',
   whatsapp_consultas: '',
   sanitary_resolution_number: '',
   isp_ecommerce_resolution_number: '',

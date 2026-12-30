@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
       commune,
       region,
       phone: String(body?.phone || '').trim() || '+56 9 0000 0000',
-      email: String(body?.email || '').trim() || 'contacto@farmaciasdrchase.cl',
+      email: String(body?.email || '').trim() || 'contacto@drchase.cl',
       whatsapp_consultas: String(body?.whatsapp_consultas || '').trim() || null,
       sanitary_resolution_number:
         String(body?.sanitary_resolution_number || '').trim() || 'Por completar',
