@@ -248,45 +248,6 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* Disclaimer de Confianza Webúnica */}
-      <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-7 border border-slate-800 shadow-md">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="space-y-1.5 max-w-3xl">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md">
-                <Shield className="w-3.5 h-3.5" />
-                Infraestructura Oficial Webúnica
-              </span>
-              <span className="text-xs text-slate-400 font-mono">
-                Estándar APDP 2026 · Ley N° 21.719
-              </span>
-            </div>
-            <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
-              &quot;No somos un estudio de abogados que cobra honorarios por hora: somos la plataforma de software e infraestructura creada por expertos en desarrollo web para que tu tienda y sitio web cumplan automáticamente las exigencias técnicas de la Ley 21.719.&quot;
-            </h2>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Resolvemos la carga de la prueba mediante sellado criptográfico HMAC-SHA256, auto-blocking previo de Meta Pixel / GA4 / TikTok y canal de derechos ARSOP+ verificado con OTP.
-            </p>
-          </div>
-          <div className="flex sm:flex-col gap-2 shrink-0">
-            <Link
-              href="/dashboard/consents"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-sm"
-            >
-              <KeyRound className="w-3.5 h-3.5" />
-              Evidencia HMAC
-            </Link>
-            <Link
-              href="/dashboard/certificate"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition-all border border-white/15"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-              Sello & Certificado
-            </Link>
-          </div>
-        </div>
-      </div>
-
       {/* Puesta en Marcha en 3 Pasos */}
       <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-[0_1px_3px_0_rgba(15,23,42,0.03)] space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
