@@ -98,6 +98,67 @@
     </div>
   {% endif %}
 
+  {% assign pick_ups = product.selected_or_first_available_variant.store_availabilities | where: 'pick_up_enabled', true %}
+  {% if pick_ups.size > 0 %}
+    <div
+      id="dc-product-branch-pickup"
+      style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border,#E5E7EB);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;"
+    >
+      <span id="dc-product-pickup-text" style="color:var(--text,#222222);"></span>
+      <button type="button" data-dc-open-branch-modal class="dc-link" style="background:none;border:0;padding:0;font-size:13px;font-weight:600;cursor:pointer;">
+        Cambiar sucursal
+      </button>
+    </div>
+    <script>
+    (function() {
+      var availabilities = [
+        {% for a in pick_ups %}
+          { name: {{ a.location.name | json }}, available: {{ a.available | json }}, time: {{ a.pick_up_time | json }} }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ];
+      var out = document.getElementById('dc-product-pickup-text');
+      if (!out || availabilities.length === 0) return;
+
+      function norm(s) {
+        return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+      }
+
+      function renderPickup(branch) {
+        var bName = (branch && branch.name) || 'Chillán Centro';
+        var target = norm(bName);
+        var match = availabilities.find(function(a) {
+          var n = norm(a.name);
+          return n === target || n.indexOf(target) >= 0 || target.indexOf(n) >= 0;
+        });
+        out.textContent = '';
+        if (match && match.available) {
+          var ok = document.createElement('strong');
+          ok.style.color = 'var(--success, #166534)';
+          ok.textContent = 'Disponible para retiro en ' + bName;
+          out.appendChild(ok);
+          if (match.time) {
+            out.appendChild(document.createTextNode(' (' + match.time + ')'));
+          }
+        } else {
+          var others = availabilities.filter(function(a) { return a.available; }).map(function(a) { return a.name; });
+          var warn = document.createElement('strong');
+          warn.style.color = 'var(--warning, #B45309)';
+          warn.textContent = 'Sin stock para retiro en ' + bName;
+          out.appendChild(warn);
+          if (others.length > 0) {
+            out.appendChild(document.createTextNode(' · Disponible en: ' + others.join(', ')));
+          }
+        }
+      }
+
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem('drchase_branch_v1') || 'null'); } catch (e) {}
+      renderPickup(saved);
+      window.addEventListener('drchase:branch-changed', function(e) { renderPickup(e.detail); });
+    })();
+    </script>
+  {% endif %}
+
   {% comment %}
     Sección I.3.4 RM 2271: Información de posología y advertencias SOLO en medicamentos de venta directa.
   {% endcomment %}

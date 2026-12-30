@@ -193,9 +193,31 @@
   const form = document.getElementById('isp-rx-form');
   const statusEl = document.getElementById('isp-rx-status');
   const modal = document.getElementById('isp-rx-modal');
+  const branchSelect = document.getElementById('isp-rx-branch');
   const apiBase = ({{ section.settings.saas_api_url | default: 'https://farmsaas-delta.vercel.app' | json }} || '').replace(/\/$/, '');
 
   if (!form) return;
+
+  function syncSelectedBranch() {
+    if (!branchSelect) return;
+    try {
+      const raw = localStorage.getItem('drchase_branch_v1');
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved && saved.code) {
+        const opt = branchSelect.querySelector('option[value="' + saved.code + '"]');
+        if (opt) branchSelect.value = saved.code;
+      }
+    } catch (e) {}
+  }
+
+  syncSelectedBranch();
+  window.addEventListener('drchase:branch-changed', function(e) {
+    if (branchSelect && e.detail && e.detail.code) {
+      const opt = branchSelect.querySelector('option[value="' + e.detail.code + '"]');
+      if (opt) branchSelect.value = e.detail.code;
+    }
+  });
 
   if (modal) {
     let lastTrigger = null;
@@ -204,6 +226,7 @@
 
     function openModal(trigger) {
       lastTrigger = trigger || document.activeElement;
+      syncSelectedBranch();
       modal.hidden = false;
       document.body.style.overflow = 'hidden';
       if (firstInput) firstInput.focus();

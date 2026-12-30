@@ -1,0 +1,421 @@
+{% comment %}
+  Selector Inteligente de Sucursal con Geolocalización — Farmacias Dr. Chase
+  - Barra compacta persistente (escritorio y móvil) debajo del header
+  - Modal accesible WCAG 2.2 AA en la primera visita (no intrusivo en Theme Editor)
+  - Geolocalización vía /api/pharmacy/branches/nearby + fallback Haversine local
+  - Persistencia en localStorage + Shopify Cart Attributes + evento global `drchase:branch-changed`
+{% endcomment %}
+
+<style>
+  .dc-branch-bar {
+    background-color: var(--surface, #F7F8FA);
+    border-bottom: 1px solid var(--border, #E5E7EB);
+    font-size: 13px;
+    color: var(--text, #222222);
+  }
+  .dc-branch-bar__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .dc-branch-bar__info {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .dc-branch-bar__pin {
+    color: var(--action, #D0090C);
+    flex-shrink: 0;
+    display: inline-flex;
+  }
+  .dc-branch-bar__btn {
+    min-height: 36px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--action, #D0090C);
+    background: #FFFFFF;
+    color: var(--action, #D0090C);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .dc-branch-bar__btn:hover {
+    background: var(--action, #D0090C);
+    color: #FFFFFF;
+  }
+
+  .dc-branch-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(2px);
+  }
+  .dc-branch-modal[hidden] {
+    display: none;
+  }
+  .dc-branch-modal__dialog {
+    width: 100%;
+    max-width: 560px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    background: #FFFFFF;
+    border-radius: var(--card-radius, 12px);
+    border: 1px solid var(--border, #E5E7EB);
+    padding: 24px;
+    box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+  }
+  .dc-branch-modal__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .dc-branch-modal__close {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    border: 1px solid var(--border, #E5E7EB);
+    background: #FFFFFF;
+    color: var(--text, #222222);
+    font-size: 22px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .dc-branch-modal__close:hover {
+    border-color: var(--action, #D0090C);
+    color: var(--action, #D0090C);
+  }
+  .dc-branch-option {
+    width: 100%;
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border, #E5E7EB);
+    background: #FFFFFF;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .dc-branch-option:hover {
+    border-color: var(--action, #D0090C);
+    background: var(--surface-soft, #FEF2F2);
+  }
+  .dc-branch-option[aria-pressed="true"] {
+    border-color: var(--action, #D0090C);
+    background: var(--surface-soft, #FEF2F2);
+  }
+</style>
+
+<div class="dc-branch-bar" role="region" aria-label="Sucursal seleccionada">
+  <div class="page-width dc-branch-bar__inner">
+    <div class="dc-branch-bar__info">
+      <span class="dc-branch-bar__pin" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+      </span>
+      <span>
+        Sucursal activa: <strong id="dc-active-branch-name">Chillán Centro</strong>
+        <span id="dc-active-branch-addr" style="color:var(--muted,#6B7280);"> — Constitución 810, Chillán</span>
+      </span>
+    </div>
+    <button type="button" class="dc-branch-bar__btn" data-dc-open-branch-modal>
+      Cambiar sucursal
+    </button>
+  </div>
+</div>
+
+<div
+  id="dc-branch-modal"
+  class="dc-branch-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="dc-branch-modal-title"
+  hidden
+>
+  <div class="dc-branch-modal__dialog">
+    <div class="dc-branch-modal__header">
+      <div>
+        <h2 id="dc-branch-modal-title" style="margin:0 0 4px;font-size:20px;font-weight:700;color:var(--text,#222222);">
+          Elige tu sucursal Farmacias Dr. Chase
+        </h2>
+        <p style="margin:0;font-size:14px;color:var(--muted,#6B7280);line-height:1.45;">
+          Selecciona la farmacia más cercana para mostrarte disponibilidad de retiro y agilizar tus pedidos con receta.
+        </p>
+      </div>
+      <button type="button" class="dc-branch-modal__close" data-dc-close-branch-modal aria-label="Cerrar selector de sucursal">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <div style="margin:16px 0;">
+      <button
+        type="button"
+        id="dc-branch-geolocate-btn"
+        class="dc-btn"
+        style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;"
+      >
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+        </svg>
+        Usar mi ubicación actual
+      </button>
+      <div id="dc-branch-geo-status" role="status" aria-live="polite" class="dc-alert" style="display:none;margin-top:10px;font-size:13px;"></div>
+    </div>
+
+    <div id="dc-branch-options-list" style="display:grid;gap:10px;"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'drchase_branch_v1';
+  var API_BASE = 'https://farmsaas-delta.vercel.app';
+  var DEFAULT_BRANCHES = [
+    { code: 'SUC-01', name: 'Chillán Centro', address: 'Constitución 810', commune: 'Chillán', region: 'Ñuble', lat: -36.6066, lng: -72.1034 },
+    { code: 'SUC-04', name: 'Chillán · 5 de Abril', address: '5 de Abril 786', commune: 'Chillán', region: 'Ñuble', lat: -36.6094, lng: -72.1011 },
+    { code: 'SUC-02', name: 'Chillán · Alonso de Ercilla', address: 'Alonso de Ercilla 4980', commune: 'Chillán', region: 'Ñuble', lat: -36.6192, lng: -72.0736 },
+    { code: 'SUC-03', name: 'Concepción', address: 'Av. Ramón Carrasco 684', commune: 'Concepción', region: 'Biobío', lat: -36.8012, lng: -73.0468 }
+  ];
+
+  var modal = document.getElementById('dc-branch-modal');
+  var listEl = document.getElementById('dc-branch-options-list');
+  var nameEl = document.getElementById('dc-active-branch-name');
+  var addrEl = document.getElementById('dc-active-branch-addr');
+  var geoBtn = document.getElementById('dc-branch-geolocate-btn');
+  var geoStatus = document.getElementById('dc-branch-geo-status');
+  if (!modal || !listEl) return;
+
+  var currentBranches = DEFAULT_BRANCHES.slice();
+  var lastTrigger = null;
+
+  function getSavedBranch() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && parsed.code ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    var R = 6371;
+    var dLat = (lat2 - lat1) * Math.PI / 180;
+    var dLon = (lon2 - lon1) * Math.PI / 180;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+  }
+
+  function syncCartAttribute(branch) {
+    try {
+      fetch('/cart/update.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          attributes: {
+            sucursal_codigo: branch.code,
+            sucursal_nombre: branch.name
+          }
+        })
+      }).catch(function() {});
+    } catch (e) {}
+  }
+
+  function applyBranchUI(branch, dispatchEvent) {
+    if (!branch) return;
+    if (nameEl) nameEl.textContent = branch.name;
+    if (addrEl) addrEl.textContent = ' — ' + branch.address + ', ' + branch.commune;
+    if (dispatchEvent) {
+      window.dispatchEvent(new CustomEvent('drchase:branch-changed', { detail: branch }));
+    }
+  }
+
+  function selectBranch(branch, closeAfter) {
+    var clean = {
+      code: branch.code,
+      name: branch.name,
+      address: branch.address,
+      commune: branch.commune
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+    } catch (e) {}
+    applyBranchUI(clean, true);
+    syncCartAttribute(clean);
+    renderOptions();
+    if (closeAfter) closeModal();
+  }
+
+  function renderOptions() {
+    var saved = getSavedBranch() || DEFAULT_BRANCHES[0];
+    listEl.textContent = '';
+    currentBranches.forEach(function(b, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dc-branch-option';
+      btn.setAttribute('aria-pressed', saved.code === b.code ? 'true' : 'false');
+
+      var left = document.createElement('div');
+      var title = document.createElement('div');
+      title.style.fontWeight = '700';
+      title.style.fontSize = '15px';
+      title.style.color = 'var(--text, #222222)';
+      title.textContent = b.name;
+
+      var sub = document.createElement('div');
+      sub.style.fontSize = '13px';
+      sub.style.color = 'var(--muted, #6B7280)';
+      sub.style.marginTop = '2px';
+      sub.textContent = b.address + ', ' + b.commune;
+
+      left.appendChild(title);
+      left.appendChild(sub);
+
+      var right = document.createElement('div');
+      right.style.display = 'flex';
+      right.style.flexDirection = 'column';
+      right.style.alignItems = 'flex-end';
+      right.style.gap = '4px';
+
+      if (b.distanceKm != null) {
+        var distBadge = document.createElement('span');
+        distBadge.className = 'dc-badge ' + (idx === 0 ? 'dc-badge--success' : 'dc-badge--neutral');
+        distBadge.textContent = (idx === 0 ? 'Más cercana · ' : '') + b.distanceKm + ' km';
+        right.appendChild(distBadge);
+      }
+
+      if (saved.code === b.code) {
+        var selBadge = document.createElement('span');
+        selBadge.className = 'dc-badge dc-badge--danger';
+        selBadge.textContent = 'Seleccionada';
+        right.appendChild(selBadge);
+      }
+
+      btn.appendChild(left);
+      btn.appendChild(right);
+      btn.addEventListener('click', function() {
+        selectBranch(b, true);
+      });
+      listEl.appendChild(btn);
+    });
+  }
+
+  function openModal(trigger) {
+    lastTrigger = trigger || document.activeElement;
+    renderOptions();
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (geoBtn) geoBtn.focus();
+  }
+
+  function closeModal() {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (!getSavedBranch()) {
+      selectBranch(DEFAULT_BRANCHES[0], false);
+    }
+    if (lastTrigger && typeof lastTrigger.focus === 'function') {
+      lastTrigger.focus();
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    var opener = e.target.closest('[data-dc-open-branch-modal]');
+    if (opener) {
+      e.preventDefault();
+      openModal(opener);
+      return;
+    }
+    if (e.target.closest('[data-dc-close-branch-modal]') || e.target === modal) {
+      closeModal();
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  if (geoBtn) {
+    geoBtn.addEventListener('click', function() {
+      if (!navigator.geolocation) {
+        geoStatus.style.display = 'block';
+        geoStatus.className = 'dc-alert dc-alert--warning';
+        geoStatus.textContent = 'Tu navegador no permite geolocalización. Elige tu sucursal de la lista.';
+        return;
+      }
+      geoStatus.style.display = 'block';
+      geoStatus.className = 'dc-alert dc-alert--info';
+      geoStatus.textContent = 'Buscando la sucursal Dr. Chase más cercana...';
+
+      navigator.geolocation.getCurrentPosition(
+        async function(pos) {
+          var lat = pos.coords.latitude;
+          var lng = pos.coords.longitude;
+          try {
+            var res = await fetch(API_BASE + '/api/pharmacy/branches/nearby?lat=' + encodeURIComponent(lat) + '&lng=' + encodeURIComponent(lng));
+            var data = await res.json();
+            if (res.ok && Array.isArray(data.branches) && data.branches.length > 0) {
+              currentBranches = data.branches;
+            } else {
+              throw new Error('fallback');
+            }
+          } catch (err) {
+            currentBranches = DEFAULT_BRANCHES.map(function(b) {
+              return Object.assign({}, b, { distanceKm: haversineKm(lat, lng, b.lat, b.lng) });
+            }).sort(function(a, b) { return a.distanceKm - b.distanceKm; });
+          }
+
+          var nearest = currentBranches[0];
+          geoStatus.className = 'dc-alert dc-alert--success';
+          geoStatus.textContent = 'Sucursal más cercana seleccionada: ' + nearest.name + (nearest.distanceKm != null ? ' (' + nearest.distanceKm + ' km).' : '.');
+          selectBranch(nearest, false);
+          setTimeout(closeModal, 900);
+        },
+        function() {
+          geoStatus.className = 'dc-alert dc-alert--warning';
+          geoStatus.textContent = 'No pudimos acceder a tu ubicación. Selecciona manualmente una de nuestras 4 sucursales.';
+        },
+        { timeout: 8000 }
+      );
+    });
+  }
+
+  // Inicialización al cargar la tienda
+  var savedInitial = getSavedBranch();
+  if (savedInitial) {
+    applyBranchUI(savedInitial, true);
+  } else {
+    applyBranchUI(DEFAULT_BRANCHES[0], false);
+    var isDesignMode = Boolean(window.Shopify && window.Shopify.designMode);
+    if (!isDesignMode) {
+      setTimeout(function() { openModal(null); }, 450);
+    }
+  }
+})();
+</script>
