@@ -22,6 +22,7 @@ import {
   MessageSquareWarning,
   FileCode2,
   Store,
+  Users,
   Menu,
   X,
 } from 'lucide-react';
@@ -54,6 +55,7 @@ const privacyNavItems: NavItem[] = [
   { href: '/dashboard/dpa', label: 'Contratos Encargo (DPA)', icon: FileCheck },
   { href: '/dashboard/eipd', label: 'Evaluación EIPD (Salud)', icon: Scale },
   { href: '/dashboard/certificate', label: 'Sello & Certificado', icon: Award },
+  { href: '/dashboard/users', label: 'Usuarios y Roles', icon: Users, roles: ['agency_admin'] },
   { href: '/dashboard/settings', label: 'Configuración', icon: Settings },
 ];
 
