@@ -33,7 +33,7 @@
       endif
     endif
     assign isp_card_allow_direct_add = true
-    if isp_card_cond != 'venta_directa' or isp_card_estado != 'AVAILABLE'
+    if isp_card_cond == 'receta_cheque' or isp_card_estado != 'AVAILABLE'
       assign isp_card_allow_direct_add = false
     endif
   -%}

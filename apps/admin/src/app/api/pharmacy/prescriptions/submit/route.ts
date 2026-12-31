@@ -12,6 +12,7 @@ import { uploadPrivateFile } from '@/lib/storage';
 
 const ALLOWED_EXTENSIONS = new Set(['pdf', 'jpg', 'jpeg', 'png', 'webp']);
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_PRESCRIPTION_FILES = 5;
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, {
@@ -32,18 +33,48 @@ export async function POST(request: NextRequest) {
     const buyerPhone = String(formData.get('buyer_phone') || '').trim();
     const branchCode = String(formData.get('branch_code') || '').trim();
     const productTitle = String(formData.get('product_title') || 'Medicamento con receta').trim();
+    const rawCartItems = String(formData.get('cart_items') || '').trim();
+    const checkoutMode = String(formData.get('checkout_mode') || 'immediate_checkout').trim();
     const rawPriceClp = Number(formData.get('product_price_clp') || 0);
     const productPriceClp = Number.isFinite(rawPriceClp) && rawPriceClp > 0 ? Math.round(rawPriceClp) : 0;
-    const file = formData.get('prescription_file') as File | null;
-    const rawFile2 = formData.get('prescription_file_2') as File | null;
-    const file2 = rawFile2 && rawFile2.size > 0 ? rawFile2 : null;
-    const filesToProcess = file ? (file2 ? [file, file2] : [file]) : [];
 
-    if (!buyerRut || !buyerBirthDateStr || !buyerEmail || !buyerPhone || !branchCode || !file) {
+    // Soportar carga dinámica múltiple (`prescription_files`) + retrocompatibilidad (`prescription_file` / `prescription_file_2`)
+    const dynamicFiles = formData
+      .getAll('prescription_files')
+      .filter((entry): entry is File => entry instanceof File && entry.size > 0);
+    const legacy1 = formData.get('prescription_file');
+    const legacy2 = formData.get('prescription_file_2');
+    const filesToProcess: File[] = dynamicFiles.length > 0
+      ? dynamicFiles
+      : [legacy1, legacy2].filter((entry): entry is File => entry instanceof File && entry.size > 0);
+
+    if (!buyerRut || !buyerBirthDateStr || !buyerEmail || !buyerPhone || !branchCode || filesToProcess.length === 0) {
       return NextResponse.json(
-        { error: 'Faltan campos obligatorios o el archivo de receta médica.' },
+        { error: 'Faltan campos obligatorios o al menos un archivo de receta médica.' },
         { status: 400, headers: corsHeaders }
       );
+    }
+
+    if (filesToProcess.length > MAX_PRESCRIPTION_FILES) {
+      return NextResponse.json(
+        { error: `Puedes adjuntar un máximo de ${MAX_PRESCRIPTION_FILES} recetas por pedido.` },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+
+    let summaryTitle = productTitle;
+    if (rawCartItems) {
+      try {
+        const parsed = JSON.parse(rawCartItems);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          summaryTitle = parsed
+            .slice(0, 10)
+            .map((it: any) => `${String(it.title || 'Producto')} x${Number(it.quantity || 1)}`)
+            .join(', ');
+        }
+      } catch {
+        // Ignorar JSON malformado y usar productTitle
+      }
     }
 
     if (!isValidChileanRut(buyerRut)) {
@@ -70,7 +101,7 @@ export async function POST(request: NextRequest) {
         );
       }
     }
-    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const ext = (filesToProcess[0].name.split('.').pop() || '').toLowerCase();
 
     // Validación estricta mayoría de edad (RM 2271)
     if (!isAdultAtLeast18(new Date(buyerBirthDateStr))) {
@@ -173,7 +204,10 @@ export async function POST(request: NextRequest) {
         prescription_format: ext === 'pdf' ? 'electronica' : 'digitalizada',
         encrypted_file_path: storedPath,
         qf_status: 'PENDIENTE',
-        qf_notes: `Solicitud desde Shopify: ${productTitle}`,
+        qf_notes:
+          checkoutMode === 'immediate_checkout'
+            ? `Carrito Shopify (Pago inmediato): ${summaryTitle}`
+            : `Solicitud desde Shopify: ${summaryTitle}`,
       })
       .select('id')
       .single();
@@ -189,6 +223,7 @@ export async function POST(request: NextRequest) {
       ? `${branch.name} (${branch.address}, ${branch.commune || ''})`
       : branch.name;
 
+    const isImmediate = checkoutMode === 'immediate_checkout';
     const emailResult = await sendPharmacyEmail({
       to: buyerEmail,
       subject: `Recibimos tu receta médica — Farmacias Dr. Chase (${orderNumber})`,
@@ -196,8 +231,12 @@ export async function POST(request: NextRequest) {
         <div style="font-family:Inter,Arial,sans-serif;color:#222222;max-width:560px;margin:0 auto;">
           <h2 style="color:#D0090C;">Recibimos tu receta médica</h2>
           <p>Hola ${escapeHtml(buyerFullName || 'Paciente')},</p>
-          <p>Te confirmamos que recibimos tu solicitud <strong>${escapeHtml(orderNumber)}</strong> para <strong>${escapeHtml(productTitle)}</strong>.</p>
-          <p>Nuestro Químico Farmacéutico la estará validando y, una vez aprobada, recibirás el <strong>enlace de pago en este mismo correo en las próximas horas</strong>.</p>
+          <p>Te confirmamos que recibimos tu solicitud <strong>${escapeHtml(orderNumber)}</strong> (${filesToProcess.length} ${filesToProcess.length === 1 ? 'receta adjunta' : 'recetas adjuntas'}) para: <strong>${escapeHtml(summaryTitle)}</strong>.</p>
+          ${
+            isImmediate
+              ? '<p>Una vez completado tu pago en Shopify, nuestro Químico Farmacéutico validará tu receta previo al retiro en sucursal y te notificaremos a este correo cuando esté lista.</p>'
+              : '<p>Nuestro Químico Farmacéutico la estará validando y, una vez aprobada, recibirás el <strong>enlace de pago en este mismo correo en las próximas horas</strong>.</p>'
+          }
           <p><strong>Sucursal seleccionada para retiro:</strong> ${escapeHtml(branchLabel)}</p>
           <p style="font-size:13px;color:#6B7280;">Recuerda que al momento del retiro en farmacia se verificará tu cédula de identidad (solo mayores de 18 años) y la receta física original si corresponde (RM 2271 ISP).</p>
         </div>
@@ -205,7 +244,7 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json(
-      { ok: true, reviewId: review.id, orderNumber, emailSent: emailResult.sent },
+      { ok: true, reviewId: review.id, orderNumber, filesCount: filesToProcess.length, emailSent: emailResult.sent },
       { status: 201, headers: corsHeaders }
     );
   } catch (err: any) {

@@ -1,0 +1,461 @@
+{% comment %}
+  Paso Pre-Checkout en /cart — Farmacias Dr. Chase (v2.0)
+  - Captura datos del paciente/comprador y RUT (módulo 11) para descuentos ControlFarma ERP
+  - Si hay medicamentos con receta en el carrito, exige subir 1 o más recetas (botón dinámico "+ Agregar otra receta", hasta 5)
+  - Guarda atributos en /cart/update.js y redirige de inmediato a /checkout (sin esperar al QF)
+  - Bloquea únicamente productos receta_cheque / no disponibles (Art. 87° E)
+{% endcomment %}
+
+{%- if cart != empty -%}
+  {%- liquid
+    assign isp_has_blocked = false
+    assign isp_blocked_titles = ''
+    assign isp_has_rx = false
+    assign isp_rx_titles = ''
+
+    for item in cart.items
+      assign item_cond = item.product.metafields.custom.condicion_venta.value | default: 'venta_directa'
+      assign item_estado = item.product.metafields.custom.estado_isp.value | default: 'AVAILABLE'
+      assign item_tags_down = item.product.tags | join: ',' | downcase
+      if item_cond == 'venta_directa'
+        if item_tags_down contains 'receta-cheque' or item_tags_down contains 'receta_cheque'
+          assign item_cond = 'receta_cheque'
+        elsif item_tags_down contains 'receta-retenida' or item_tags_down contains 'receta_retenida'
+          assign item_cond = 'receta_retenida'
+        elsif item_tags_down contains 'receta-simple' or item_tags_down contains 'receta_simple' or item_tags_down contains 'receta'
+          assign item_cond = 'receta_simple'
+        endif
+      endif
+
+      if item_cond == 'receta_cheque' or item_estado != 'AVAILABLE'
+        assign isp_has_blocked = true
+        if isp_blocked_titles == blank
+          assign isp_blocked_titles = item.product.title
+        else
+          assign isp_blocked_titles = isp_blocked_titles | append: ', ' | append: item.product.title
+        endif
+      elsif item_cond != 'venta_directa'
+        assign isp_has_rx = true
+        if isp_rx_titles == blank
+          assign isp_rx_titles = item.product.title
+        else
+          assign isp_rx_titles = isp_rx_titles | append: ', ' | append: item.product.title
+        endif
+      endif
+    endfor
+  -%}
+
+  <div id="dc-cart-checkout-gate" class="dc-card" style="margin-top:20px;text-align:left;">
+    {%- if isp_has_blocked -%}
+      <div class="dc-alert dc-alert--danger" role="alert" style="font-size:14px;line-height:1.5;">
+        <strong>Checkout bloqueado (Art. 87° E RM 2271):</strong>
+        {{ isp_blocked_titles | escape }} corresponde a venta presencial exclusiva o no tiene disponibilidad online. Quítalo del carrito para continuar con el resto de tu compra.
+      </div>
+    {%- else -%}
+      <div style="margin-bottom:16px;">
+        <h2 style="margin:0 0 6px;font-size:18px;font-weight:700;color:var(--text,#222222);">
+          {%- if isp_has_rx -%}
+            Datos del paciente, RUT y Receta Médica
+          {%- else -%}
+            Datos del comprador y RUT (Descuentos ControlFarma)
+          {%- endif -%}
+        </h2>
+        <p style="margin:0;font-size:13px;color:var(--muted,#6B7280);line-height:1.45;">
+          {%- if isp_has_rx -%}
+            Tu carrito incluye medicamentos con receta (<strong>{{ isp_rx_titles | escape }}</strong>). Ingresa tu RUT para verificar descuentos ControlFarma, adjunta tu(s) receta(s) y pasa a pagar de inmediato.
+          {%- else -%}
+            Ingresa tus datos y RUT para aplicar convenios/descuentos ControlFarma y pasar directamente al pago.
+          {%- endif -%}
+        </p>
+      </div>
+
+      <form id="dc-cart-gate-form" enctype="multipart/form-data" style="display:grid;gap:14px;">
+        <div>
+          <label for="dc-cg-name" class="dc-label">Nombre completo *</label>
+          <input id="dc-cg-name" type="text" name="buyer_full_name" required placeholder="Nombre y apellido" class="dc-input" style="width:100%;padding:0 14px;">
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end;">
+          <div>
+            <label for="dc-cg-rut" class="dc-label">RUT (para convenios y descuentos ControlFarma) *</label>
+            <input id="dc-cg-rut" type="text" name="buyer_rut" required placeholder="12.345.678-5" class="dc-input" style="width:100%;padding:0 14px;">
+          </div>
+          <div>
+            <button type="button" id="dc-cg-check-discount" class="dc-btn dc-btn--secondary" style="width:100%;cursor:pointer;">
+              Validar RUT / Descuentos
+            </button>
+          </div>
+        </div>
+        <div id="dc-cg-discount-msg" role="status" aria-live="polite" class="dc-alert" style="display:none;font-size:13px;"></div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;">
+          <div>
+            <label for="dc-cg-dob" class="dc-label">Fecha de nacimiento (solo mayores de 18) *</label>
+            <input id="dc-cg-dob" type="date" name="buyer_birth_date" required class="dc-input" style="width:100%;padding:0 14px;">
+          </div>
+          <div>
+            <label for="dc-cg-phone" class="dc-label">Teléfono de contacto *</label>
+            <input id="dc-cg-phone" type="tel" name="buyer_phone" required placeholder="+56 9 1234 5678" class="dc-input" style="width:100%;padding:0 14px;">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;">
+          <div>
+            <label for="dc-cg-email" class="dc-label">Correo electrónico *</label>
+            <input id="dc-cg-email" type="email" name="buyer_email" required placeholder="nombre@correo.cl" class="dc-input" style="width:100%;padding:0 14px;">
+          </div>
+          <div>
+            <label for="dc-cg-branch" class="dc-label">Sucursal de retiro *</label>
+            <select id="dc-cg-branch" name="branch_code" required class="dc-select" style="width:100%;padding:0 14px;">
+              <option value="SUC-01">Chillán Centro — Constitución 810, Chillán</option>
+              <option value="SUC-04">Chillán · 5 de Abril — 5 de Abril 786, Chillán</option>
+              <option value="SUC-02">Chillán · Alonso de Ercilla — Alonso de Ercilla 4980, Chillán</option>
+              <option value="SUC-03">Concepción — Av. Ramón Carrasco 684, Concepción</option>
+            </select>
+          </div>
+        </div>
+
+        {%- if isp_has_rx -%}
+          <div style="padding:14px;border-radius:10px;background:var(--surface,#F7F8FA);border:1px solid var(--border,#E5E7EB);display:grid;gap:12px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <strong style="font-size:14px;color:var(--text,#222222);">
+                Recetas médicas adjuntas (PDF, JPG, PNG o WEBP — máx. 10 MB c/u) *
+              </strong>
+              <button
+                type="button"
+                id="dc-cg-add-rx-btn"
+                class="dc-btn dc-btn--secondary"
+                style="min-height:38px;padding:6px 12px;font-size:13px;cursor:pointer;"
+              >
+                + Agregar otra receta
+              </button>
+            </div>
+
+            <div id="dc-cg-rx-list" style="display:grid;gap:10px;">
+              <div class="dc-cg-rx-row" style="display:flex;gap:8px;align-items:center;">
+                <div style="flex:1;min-width:0;">
+                  <label for="dc-cg-rx-file-1" class="dc-label" style="font-size:12px;">Receta 1 *</label>
+                  <input
+                    id="dc-cg-rx-file-1"
+                    type="file"
+                    name="prescription_files"
+                    accept=".pdf,image/jpeg,image/png,image/webp"
+                    required
+                    style="width:100%;min-height:44px;padding:8px 12px;border:1.5px dashed var(--action,#D0090C);border-radius:var(--radius,8px);background:var(--surface-soft,#FEF2F2);font-size:13px;color:var(--text,#222222);"
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        {%- endif -%}
+
+        <label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--muted,#6B7280);cursor:pointer;">
+          <input type="checkbox" required style="margin-top:3px;width:18px;height:18px;accent-color:var(--action,#D0090C);flex-shrink:0;">
+          <span>
+            Declaro ser mayor de 18 años y autorizo el tratamiento confidencial de mis datos{% if isp_has_rx %} y receta(s) médica(s) para su validación por el Químico Farmacéutico previo al retiro en sucursal{% endif %} conforme a la Ley N° 21.719 y D.S. 466/1984.
+          </span>
+        </label>
+
+        <button
+          type="submit"
+          id="dc-cg-submit"
+          class="dc-btn"
+          style="width:100%;cursor:pointer;font-size:15px;"
+        >
+          {%- if isp_has_rx -%}
+            Subir receta(s) y pagar ahora
+          {%- else -%}
+            Confirmar datos y pagar ahora
+          {%- endif -%}
+        </button>
+
+        <div id="dc-cg-status" role="status" aria-live="polite" class="dc-alert" style="display:none;font-size:13px;"></div>
+      </form>
+    {%- endif -%}
+  </div>
+
+  {%- unless isp_has_blocked -%}
+  <script>
+  (function() {
+    var API_BASE = 'https://farmsaas-delta.vercel.app';
+    var HAS_RX = {{ isp_has_rx | json }};
+    var CART_TOTAL_CLP = {{ cart.total_price | divided_by: 100 | round | json }};
+    var CART_ITEMS = [
+      {% for item in cart.items %}
+        {
+          title: {{ item.product.title | json }},
+          sku: {{ item.sku | default: '' | json }},
+          quantity: {{ item.quantity | json }},
+          price_clp: {{ item.final_line_price | divided_by: 100 | round | json }}
+        }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ];
+
+    var form = document.getElementById('dc-cart-gate-form');
+    var statusEl = document.getElementById('dc-cg-status');
+    var submitBtn = document.getElementById('dc-cg-submit');
+    var branchSelect = document.getElementById('dc-cg-branch');
+    var rutInput = document.getElementById('dc-cg-rut');
+    var discountBtn = document.getElementById('dc-cg-check-discount');
+    var discountMsg = document.getElementById('dc-cg-discount-msg');
+    var addRxBtn = document.getElementById('dc-cg-add-rx-btn');
+    var rxList = document.getElementById('dc-cg-rx-list');
+    if (!form) return;
+
+    var appliedDiscountCode = null;
+    var appliedAgreementName = null;
+    var rxCounter = 1;
+    var MAX_RX = 5;
+
+    function isValidChileanRut(raw) {
+      var clean = String(raw || '').replace(/[.\-\s]/g, '').toUpperCase();
+      if (!/^\d{7,8}[0-9K]$/.test(clean)) return false;
+      var body = clean.slice(0, -1);
+      var dv = clean.slice(-1);
+      var sum = 0, mul = 2;
+      for (var i = body.length - 1; i >= 0; i--) {
+        sum += Number(body[i]) * mul;
+        mul = mul === 7 ? 2 : mul + 1;
+      }
+      var rem = 11 - (sum % 11);
+      var expected = rem === 11 ? '0' : rem === 10 ? 'K' : String(rem);
+      return dv === expected;
+    }
+
+    function syncBranch() {
+      if (!branchSelect) return;
+      try {
+        var raw = localStorage.getItem('drchase_branch_v1');
+        if (!raw) return;
+        var saved = JSON.parse(raw);
+        if (saved && saved.code && branchSelect.querySelector('option[value="' + saved.code + '"]')) {
+          branchSelect.value = saved.code;
+        }
+      } catch (e) {}
+    }
+
+    syncBranch();
+    window.addEventListener('drchase:branch-changed', function(e) {
+      if (branchSelect && e.detail && e.detail.code && branchSelect.querySelector('option[value="' + e.detail.code + '"]')) {
+        branchSelect.value = e.detail.code;
+      }
+    });
+
+    // Botón dinámico "+ Agregar otra receta"
+    if (addRxBtn && rxList) {
+      function updateAddBtnState() {
+        var rows = rxList.querySelectorAll('.dc-cg-rx-row').length;
+        addRxBtn.disabled = rows >= MAX_RX;
+        addRxBtn.textContent = rows >= MAX_RX ? 'Máximo ' + MAX_RX + ' recetas' : '+ Agregar otra receta';
+      }
+
+      addRxBtn.addEventListener('click', function() {
+        var currentCount = rxList.querySelectorAll('.dc-cg-rx-row').length;
+        if (currentCount >= MAX_RX) return;
+        rxCounter += 1;
+        var idxLabel = currentCount + 1;
+
+        var row = document.createElement('div');
+        row.className = 'dc-cg-rx-row';
+        row.style.display = 'flex';
+        row.style.gap = '8px';
+        row.style.alignItems = 'flex-end';
+
+        var wrap = document.createElement('div');
+        wrap.style.flex = '1';
+        wrap.style.minWidth = '0';
+
+        var lbl = document.createElement('label');
+        lbl.className = 'dc-label';
+        lbl.style.fontSize = '12px';
+        lbl.setAttribute('for', 'dc-cg-rx-file-' + rxCounter);
+        lbl.textContent = 'Receta ' + idxLabel;
+
+        var inp = document.createElement('input');
+        inp.id = 'dc-cg-rx-file-' + rxCounter;
+        inp.type = 'file';
+        inp.name = 'prescription_files';
+        inp.accept = '.pdf,image/jpeg,image/png,image/webp';
+        inp.style.width = '100%';
+        inp.style.minHeight = '44px';
+        inp.style.padding = '8px 12px';
+        inp.style.border = '1.5px dashed var(--border, #D1D5DB)';
+        inp.style.borderRadius = 'var(--radius, 8px)';
+        inp.style.background = '#FFFFFF';
+        inp.style.fontSize = '13px';
+        inp.style.color = 'var(--text, #222222)';
+
+        wrap.appendChild(lbl);
+        wrap.appendChild(inp);
+
+        var rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.setAttribute('aria-label', 'Quitar receta ' + idxLabel);
+        rmBtn.textContent = '×';
+        rmBtn.style.width = '44px';
+        rmBtn.style.height = '44px';
+        rmBtn.style.flexShrink = '0';
+        rmBtn.style.borderRadius = '8px';
+        rmBtn.style.border = '1px solid var(--border, #E5E7EB)';
+        rmBtn.style.background = '#FFFFFF';
+        rmBtn.style.color = 'var(--action, #D0090C)';
+        rmBtn.style.fontSize = '20px';
+        rmBtn.style.cursor = 'pointer';
+        rmBtn.addEventListener('click', function() {
+          row.remove();
+          updateAddBtnState();
+        });
+
+        row.appendChild(wrap);
+        row.appendChild(rmBtn);
+        rxList.appendChild(row);
+        updateAddBtnState();
+        inp.focus();
+      });
+    }
+
+    async function checkControlFarmaDiscount(rutValue) {
+      if (!discountMsg) return null;
+      if (!isValidChileanRut(rutValue)) {
+        discountMsg.style.display = 'block';
+        discountMsg.className = 'dc-alert dc-alert--danger';
+        discountMsg.textContent = 'Ingresa un RUT chileno válido (ej. 12.345.678-5).';
+        return null;
+      }
+      discountMsg.style.display = 'block';
+      discountMsg.className = 'dc-alert dc-alert--info';
+      discountMsg.textContent = 'Consultando convenios y descuentos ControlFarma...';
+      try {
+        var res = await fetch(API_BASE + '/api/pharmacy/discounts/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rut: rutValue })
+        });
+        var data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'No fue posible validar el RUT.');
+        appliedDiscountCode = data.discountCode || null;
+        appliedAgreementName = data.agreementName || null;
+        discountMsg.className = 'dc-alert dc-alert--success';
+        discountMsg.textContent = data.message || 'RUT validado correctamente.';
+        return data;
+      } catch (err) {
+        discountMsg.className = 'dc-alert dc-alert--warning';
+        discountMsg.textContent = err.message || 'No fue posible consultar descuentos ahora; puedes continuar al pago.';
+        return null;
+      }
+    }
+
+    if (discountBtn) {
+      discountBtn.addEventListener('click', function() {
+        checkControlFarmaDiscount(rutInput ? rutInput.value.trim() : '');
+      });
+    }
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      statusEl.style.display = 'block';
+
+      var fd = new FormData(form);
+      var rutVal = String(fd.get('buyer_rut') || '').trim();
+      if (!isValidChileanRut(rutVal)) {
+        statusEl.className = 'dc-alert dc-alert--danger';
+        statusEl.textContent = 'Ingresa un RUT chileno válido (ej. 12.345.678-5).';
+        return;
+      }
+
+      // Mayoría de edad UTC (>= 18)
+      var dob = new Date(String(fd.get('buyer_birth_date') || ''));
+      var today = new Date();
+      var age = today.getUTCFullYear() - dob.getUTCFullYear();
+      var m = today.getUTCMonth() - dob.getUTCMonth();
+      if (m < 0 || (m === 0 && today.getUTCDate() < dob.getUTCDate())) age--;
+      if (isNaN(age) || age < 18) {
+        statusEl.className = 'dc-alert dc-alert--danger';
+        statusEl.textContent = 'Debes ser mayor de 18 años para comprar medicamentos por medios electrónicos (RM 2271 ISP).';
+        return;
+      }
+
+      if (HAS_RX) {
+        var fileInputs = Array.prototype.slice.call(form.querySelectorAll('input[name="prescription_files"]'));
+        var selectedFiles = [];
+        for (var i = 0; i < fileInputs.length; i++) {
+          var f = fileInputs[i].files && fileInputs[i].files[0];
+          if (f) {
+            if (f.size > 10 * 1024 * 1024) {
+              statusEl.className = 'dc-alert dc-alert--danger';
+              statusEl.textContent = 'El archivo "' + f.name + '" supera el límite de 10 MB.';
+              return;
+            }
+            selectedFiles.push(f);
+          }
+        }
+        if (selectedFiles.length === 0) {
+          statusEl.className = 'dc-alert dc-alert--danger';
+          statusEl.textContent = 'Debes adjuntar al menos una receta médica para continuar al pago.';
+          return;
+        }
+      }
+
+      submitBtn.disabled = true;
+      statusEl.className = 'dc-alert dc-alert--info';
+      statusEl.textContent = HAS_RX
+        ? 'Subiendo receta(s) cifrada(s) y preparando tu pago inmediato...'
+        : 'Registrando tus datos y preparando el checkout...';
+
+      try {
+        var reviewId = '';
+        var rxOrderCode = '';
+
+        if (HAS_RX) {
+          fd.set('product_title', CART_ITEMS.map(function(it) { return it.title; }).join(', '));
+          fd.set('product_price_clp', String(CART_TOTAL_CLP));
+          fd.set('cart_items', JSON.stringify(CART_ITEMS));
+          fd.set('checkout_mode', 'immediate_checkout');
+
+          var rxRes = await fetch(API_BASE + '/api/pharmacy/prescriptions/submit', {
+            method: 'POST',
+            body: fd
+          });
+          var rxData = await rxRes.json();
+          if (!rxRes.ok) throw new Error(rxData.error || 'No fue posible subir la receta médica.');
+          reviewId = rxData.reviewId || '';
+          rxOrderCode = rxData.orderNumber || '';
+        }
+
+        // Guardar RUT, sucursal y referencia de receta en atributos del carrito Shopify
+        var branchOpt = branchSelect && branchSelect.options[branchSelect.selectedIndex];
+        var attrs = {
+          buyer_rut: rutVal,
+          buyer_full_name: String(fd.get('buyer_full_name') || '').trim(),
+          buyer_phone: String(fd.get('buyer_phone') || '').trim(),
+          buyer_email: String(fd.get('buyer_email') || '').trim(),
+          sucursal_codigo: String(fd.get('branch_code') || 'SUC-01'),
+          sucursal_nombre: branchOpt ? branchOpt.textContent.split('—')[0].trim() : 'Chillán Centro'
+        };
+        if (reviewId) attrs.prescription_review_id = reviewId;
+        if (rxOrderCode) attrs.prescription_code = rxOrderCode;
+        if (appliedAgreementName) attrs.controlfarma_convenio = appliedAgreementName;
+
+        await fetch('/cart/update.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ attributes: attrs })
+        });
+
+        statusEl.className = 'dc-alert dc-alert--success';
+        statusEl.textContent = '¡Listo! Redirigiendo al pago seguro de Shopify...';
+
+        var checkoutUrl = appliedDiscountCode
+          ? '/checkout?discount=' + encodeURIComponent(appliedDiscountCode)
+          : '/checkout';
+        window.location.href = checkoutUrl;
+      } catch (err) {
+        submitBtn.disabled = false;
+        statusEl.className = 'dc-alert dc-alert--danger';
+        statusEl.textContent = err.message || 'Ocurrió un error al preparar tu pago.';
+      }
+    });
+  })();
+  </script>
+  {%- endunless -%}
+{%- endif -%}

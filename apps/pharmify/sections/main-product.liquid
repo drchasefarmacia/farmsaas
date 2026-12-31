@@ -1045,7 +1045,7 @@ price_class: 'price--large'
                       endif
                     endif
                     assign isp_allow_direct_checkout = true
-                    if isp_condicion != 'venta_directa' or isp_estado != 'AVAILABLE'
+                    if isp_condicion == 'receta_cheque' or isp_estado != 'AVAILABLE'
                       assign isp_allow_direct_checkout = false
                     endif
               %}
@@ -1150,28 +1150,19 @@ price_class: 'price--large'
                           </div>
                         {%- endform -%}
                       </product-form>
+                      {%- if isp_condicion != 'venta_directa' -%}
+                        <div class="dc-alert dc-alert--info" role="note" style="margin-top:12px;font-size:13px;line-height:1.45;">
+                          <strong>Medicamento con receta médica:</strong> agrégalo al carrito junto con tus otros productos. En el carrito podrás ingresar tu RUT (para descuentos ControlFarma) y adjuntar tu(s) receta(s) antes de pagar.
+                        </div>
+                      {%- endif -%}
                       {%- else -%}
                         {%- if isp_condicion == 'receta_cheque' or isp_estado == 'SOLO_VENTA_LOCAL' -%}
                           <div class="dc-alert dc-alert--danger" role="status">
                             <strong>Solo venta presencial en farmacia:</strong> Este medicamento no está autorizado para compra online (Art. 87° E RM 2271). Consulta disponibilidad en nuestras sucursales de Chillán y Concepción.
                           </div>
-                        {%- elsif isp_estado == 'AGOTADO' or isp_estado == 'NO_DISPONIBLE' -%}
+                        {%- else -%}
                           <div class="dc-alert dc-alert--warning" role="status">
                             <strong>Producto sin disponibilidad online:</strong> Revisa la información sanitaria o las alternativas bioequivalentes disponibles.
-                          </div>
-                        {%- else -%}
-                          <div class="dc-card--surface" style="display:grid;gap:12px;padding:16px;border:1px solid var(--border,#E5E7EB);border-radius:var(--card-radius,12px);">
-                            <p style="margin:0;font-size:14px;line-height:1.5;color:var(--text,#222222);">
-                              <strong>Requiere receta médica y retiro en sucursal autorizada:</strong> Por normativa ISP (RM 2271), un Químico Farmacéutico debe revisar tu receta antes del pago. Tras la aprobación recibirás tu enlace de pago y se verificará identidad y mayoría de edad al retirar.
-                            </p>
-                            <button
-                              type="button"
-                              data-dc-open-rx-modal
-                              class="dc-btn"
-                              style="display:inline-flex;align-items:center;justify-content:center;width:100%;cursor:pointer;"
-                            >
-                              Subir receta médica (revisión QF)
-                            </button>
                           </div>
                         {%- endif -%}
                       {%- endif -%}

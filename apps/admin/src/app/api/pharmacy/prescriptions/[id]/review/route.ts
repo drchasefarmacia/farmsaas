@@ -80,6 +80,7 @@ export async function PATCH(
   const qfStatus = String(body?.qf_status || '');
   const qfNotes = String(body?.qf_notes || '').trim();
   const priceClp = Number(body?.price_clp || 0);
+  const createDraftOrder = Boolean(body?.create_draft_order);
 
   if (!['APROBADA', 'RECHAZADA', 'APROBADA_CRITERIO_QF'].includes(qfStatus)) {
     return NextResponse.json({ error: 'Estado de visación QF inválido.' }, { status: 400 });
@@ -121,10 +122,10 @@ export async function PATCH(
     : 'Sucursal autorizada';
   const finalPrice = priceClp > 0 ? priceClp : Number(order?.total_clp || 1000);
 
-  // Crear Draft Order en Shopify ANTES de marcar la receta como aprobada
-  if (qfStatus === 'APROBADA' || qfStatus === 'APROBADA_CRITERIO_QF') {
+  // Crear Draft Order en Shopify solo cuando el QF lo solicita explícitamente (pedidos sin pago previo)
+  if (createDraftOrder && (qfStatus === 'APROBADA' || qfStatus === 'APROBADA_CRITERIO_QF')) {
     draftOrder = await createApprovedPrescriptionDraftOrder({
-      customerEmail: customerEmail || 'paciente@farmaciasdrchase.cl',
+      customerEmail: customerEmail || 'paciente@drchase.cl',
       customerRut: review.buyer_rut,
       branchCode: branch?.code || 'SUC-01',
       branchName: branch?.name || 'Sucursal Autorizada',
@@ -164,20 +165,31 @@ export async function PATCH(
   }
 
   if (qfStatus === 'APROBADA' || qfStatus === 'APROBADA_CRITERIO_QF') {
-    if (order?.id && draftOrder) {
+    if (order?.id) {
       await supabase
         .from('pharmacy_orders')
         .update({
           status: 'approved_qf',
           total_clp: finalPrice,
-          shopify_draft_order_id: draftOrder.draftOrderId,
-          shopify_invoice_url: draftOrder.invoiceUrl,
+          ...(draftOrder
+            ? {
+                shopify_draft_order_id: draftOrder.draftOrderId,
+                shopify_invoice_url: draftOrder.invoiceUrl,
+              }
+            : {}),
           updated_at: nowIso,
         })
         .eq('id', order.id);
     }
 
     if (customerEmail) {
+      const paymentBlock = draftOrder?.invoiceUrl
+        ? `<p>Puedes completar el pago en línea a través del siguiente enlace seguro:</p>
+           <p style="margin:24px 0;">
+             <a href="${escapeHtml(draftOrder.invoiceUrl)}" style="background:#D0090C;color:#FFFFFF;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Completar pago en Shopify</a>
+           </p>`
+        : `<p>Tu pedido ya está <strong>habilitado para retiro en sucursal</strong> una vez confirmado el pago en Shopify.</p>`;
+
       emailResult = await sendPharmacyEmail({
         to: customerEmail,
         subject: `Receta aprobada — Farmacias Dr. Chase (${order?.order_number || review.id})`,
@@ -185,10 +197,8 @@ export async function PATCH(
           <div style="font-family:Inter,Arial,sans-serif;color:#222222;max-width:560px;margin:0 auto;">
             <h2 style="color:#D0090C;">Tu receta fue aprobada por nuestro Químico Farmacéutico</h2>
             <p>Hola ${escapeHtml(customerName)},</p>
-            <p>Ya revisamos tu solicitud <strong>${escapeHtml(order?.order_number || review.id)}</strong>. Puedes completar el pago en línea a través del siguiente enlace seguro:</p>
-            <p style="margin:24px 0;">
-              <a href="${escapeHtml(draftOrder.invoiceUrl)}" style="background:#D0090C;color:#FFFFFF;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Completar pago en Shopify</a>
-            </p>
+            <p>Ya revisamos y validamos tu receta correspondiente a la solicitud <strong>${escapeHtml(order?.order_number || review.id)}</strong>.</p>
+            ${paymentBlock}
             <p><strong>Sucursal de retiro:</strong> ${escapeHtml(branchLabel)}</p>
             <p style="font-size:13px;color:#6B7280;">Recuerda presentar tu cédula de identidad (solo mayores de 18 años) y la receta física original si corresponde a receta retenida (RM 2271 ISP).</p>
           </div>

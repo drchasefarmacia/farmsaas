@@ -114,13 +114,6 @@
         "heading": "Alternativas Bioequivalentes Disponibles"
       }
     },
-    "isp_prescription_form": {
-      "type": "isp-prescription-form",
-      "settings": {
-        "heading": "Solicitud de Medicamento con Receta Médica",
-        "saas_api_url": "https://farmsaas-delta.vercel.app"
-      }
-    },
     "product-recommendations": {
       "type": "product-recommendations",
       "settings": {
@@ -161,7 +154,6 @@
   "order": [
     "main",
     "isp_bioequivalents",
-    "isp_prescription_form",
     "product-recommendations",
     "isp_compliance_bar"
   ]

@@ -37,6 +37,7 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
   const [priceClp, setPriceClp] = useState('');
+  const [generateDraftOrder, setGenerateDraftOrder] = useState(false);
   const [busy, setBusy] = useState(false);
   const [previewModal, setPreviewModal] = useState<{
     rut: string;
@@ -129,6 +130,7 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
           qf_status: qfStatus,
           qf_notes: notes,
           price_clp: Number(priceClp) || 0,
+          create_draft_order: generateDraftOrder,
         }),
       });
       const text = await res.text();
@@ -147,7 +149,9 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
         message:
           qfStatus === 'RECHAZADA'
             ? `Solicitud rechazada y registrada.${emailInfo}`
-            : `Visación ${qfStatus} registrada. Draft Order Shopify generado (${data.draftOrder?.mode || 'ok'}).${emailInfo}`,
+            : data.draftOrder
+            ? `Visación ${qfStatus} registrada. Draft Order Shopify generado (${data.draftOrder.mode || 'ok'}).${emailInfo}`
+            : `Visación ${qfStatus} registrada para retiro/despacho.${emailInfo}`,
         invoiceUrl: data.draftOrder?.invoiceUrl,
       });
       setActiveId(null);
@@ -178,11 +182,19 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
                   <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700">
                     {r.prescription_format}
                   </span>
-                  {r.encrypted_file_path?.trim().startsWith('[') && (
-                    <span className="px-2 py-0.5 rounded bg-[#FEF2F2] text-[#D0090C] font-semibold border border-red-200">
-                      2 recetas
-                    </span>
-                  )}
+                  {(() => {
+                    if (!r.encrypted_file_path?.trim().startsWith('[')) return null;
+                    let count = 2;
+                    try {
+                      const arr = JSON.parse(r.encrypted_file_path);
+                      if (Array.isArray(arr)) count = arr.length;
+                    } catch {}
+                    return (
+                      <span className="px-2 py-0.5 rounded bg-[#FEF2F2] text-[#D0090C] font-semibold border border-red-200">
+                        {count} recetas
+                      </span>
+                    );
+                  })()}
                   {criterioHits > 0 && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200">
                       <AlertTriangle className="w-3 h-3" />
@@ -212,6 +224,7 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
                     onClick={() => {
                       setActiveId(isEditing ? null : r.id);
                       setNotes('');
+                      setGenerateDraftOrder(false);
                       const orderTotal = Number(r.pharmacy_orders?.total_clp || 0);
                       setPriceClp(orderTotal > 0 ? String(Math.round(orderTotal)) : '');
                     }}
@@ -295,7 +308,7 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
                   </div>
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">
-                      Monto CLP (Draft Order Shopify)
+                      Monto CLP (referencia / Draft Order)
                     </label>
                     <input
                       type="number"
@@ -306,6 +319,16 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
                   </div>
                 </div>
 
+                <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={generateDraftOrder}
+                    onChange={(e) => setGenerateDraftOrder(e.target.checked)}
+                    className="rounded border-slate-300 accent-[#D0090C]"
+                  />
+                  <span>Generar también link de pago manual (Shopify Draft Order) — solo si el paciente aún no pagó en checkout</span>
+                </label>
+
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
@@ -313,7 +336,7 @@ export function QfReviewList({ reviews, criterioCountByRut }: QfReviewListProps)
                     onClick={() => handleDecision(r.id, 'APROBADA')}
                     className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer disabled:opacity-50"
                   >
-                    Aprobar + Generar Link de Pago Shopify
+                    {generateDraftOrder ? 'Aprobar + Generar Link de Pago Shopify' : 'Aprobar Receta (Habilitar Retiro)'}
                   </button>
                   <button
                     type="button"

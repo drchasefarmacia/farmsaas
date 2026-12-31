@@ -327,9 +327,9 @@
 
         <!-- CTAs -->
         {%- liquid
-          assign isp_cart_has_restricted = false
-          assign isp_restricted_titles = ''
-          assign isp_first_restricted_url = ''
+          assign isp_cart_has_blocked = false
+          assign isp_cart_has_rx = false
+          assign isp_blocked_titles = ''
           for item in cart.items
             assign item_cond = item.product.metafields.custom.condicion_venta.value | default: 'venta_directa'
             assign item_estado = item.product.metafields.custom.estado_isp.value | default: 'AVAILABLE'
@@ -343,29 +343,27 @@
                 assign item_cond = 'receta_simple'
               endif
             endif
-            if item_cond != 'venta_directa' or item_estado != 'AVAILABLE'
-              assign isp_cart_has_restricted = true
-              if isp_first_restricted_url == blank
-                assign isp_first_restricted_url = item.product.url
-              endif
-              if isp_restricted_titles == blank
-                assign isp_restricted_titles = item.product.title
+            if item_cond == 'receta_cheque' or item_estado != 'AVAILABLE'
+              assign isp_cart_has_blocked = true
+              if isp_blocked_titles == blank
+                assign isp_blocked_titles = item.product.title
               else
-                assign isp_restricted_titles = isp_restricted_titles | append: ', ' | append: item.product.title
+                assign isp_blocked_titles = isp_blocked_titles | append: ', ' | append: item.product.title
               endif
+            elsif item_cond != 'venta_directa'
+              assign isp_cart_has_rx = true
             endif
           endfor
         -%}
 
-        {%- if isp_cart_has_restricted -%}
+        {%- if isp_cart_has_blocked -%}
           <div class="dc-alert dc-alert--danger" role="alert" style="margin-bottom:12px;font-size:13px;line-height:1.45;">
-            <strong>Pago bloqueado por normativa ISP (RM 2271):</strong>
-            {{ isp_restricted_titles | escape }} requiere revisión de receta por Químico Farmacéutico antes del pago.
-            {%- if isp_first_restricted_url != blank -%}
-              <div style="margin-top:8px;">
-                <a href="{{ isp_first_restricted_url }}" class="dc-link" style="font-weight:600;">Ir a la ficha para subir receta &rarr;</a>
-              </div>
-            {%- endif -%}
+            <strong>Pago bloqueado (Art. 87° E):</strong>
+            {{ isp_blocked_titles | escape }} es de venta presencial exclusiva o no está disponible online. Quítalo del carrito para continuar.
+          </div>
+        {%- elsif isp_cart_has_rx -%}
+          <div class="dc-alert dc-alert--info" role="note" style="margin-bottom:12px;font-size:13px;line-height:1.45;">
+            Tu carrito incluye medicamentos con receta. Continúa al carrito para ingresar tu <strong>RUT</strong> (descuentos ControlFarma), subir tu(s) <strong>receta(s)</strong> y pagar de inmediato.
           </div>
         {%- endif -%}
 
@@ -375,23 +373,34 @@
               {{ 'sections.cart.update' | t }}
             </button>
           </noscript>
-           <button
-             type="submit"
-             id="CartDrawer-Checkout"
-             class="cart__checkout-button button"
-             name="checkout"
-             form="CartDrawer-Form"
-             {% if cart == empty or isp_cart_has_restricted %}disabled aria-disabled="true"{% endif %}
-           >
-            {%- if isp_cart_has_restricted -%}
-              Requiere visación QF
-            {%- else -%}
-              {{ 'sections.cart.checkout' | t }}
-            {%- endif -%}
-          </button>                      
-           <a href="{{ routes.cart_url }}" type="submit" id="CartDrawer-Cart" class="cart__view_cart-button link button" name="viewcart" form="CartDrawer-Form"{% if cart == empty %} disabled{% endif %}>
-                                  {{'sections.cart.view_cart' | t}}
-          </a>                    
+          {%- if cart == empty or isp_cart_has_blocked -%}
+            <button
+              type="button"
+              id="CartDrawer-Checkout"
+              class="cart__checkout-button button"
+              disabled
+              aria-disabled="true"
+            >
+              {%- if isp_cart_has_blocked -%}
+                Producto no habilitado online
+              {%- else -%}
+                {{ 'sections.cart.checkout' | t }}
+              {%- endif -%}
+            </button>
+          {%- else -%}
+            <a
+              href="{{ routes.cart_url }}#dc-cart-checkout-gate"
+              id="CartDrawer-Checkout"
+              class="cart__checkout-button button"
+              style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:100%;"
+            >
+              {%- if isp_cart_has_rx -%}
+                Continuar al carrito (RUT y Receta)
+              {%- else -%}
+                Continuar al pago (RUT / Descuentos)
+              {%- endif -%}
+            </a>
+          {%- endif -%}
         </div>
         </div>     
     </div>
