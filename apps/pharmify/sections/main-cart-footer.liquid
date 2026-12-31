@@ -61,31 +61,56 @@
         }
 
          .cart__checkout-button {max-width: initial;}
+
+         #main-cart-footer .dc-cart-grid {
+           display: grid;
+           grid-template-columns: minmax(280px, 1fr) minmax(0, 1.55fr);
+           gap: 28px;
+           align-items: start;
+           width: 100%;
+         }
+         #main-cart-footer .dc-cart-grid > * {
+           width: auto !important;
+           max-width: none !important;
+           margin: 0 !important;
+         }
+         #main-cart-footer .dc-cart-summary {
+           display: grid;
+           gap: 18px;
+           background: var(--surface, #F7F8FA);
+           border: 1px solid var(--border, #E5E7EB);
+           border-radius: var(--card-radius, 12px);
+           padding: 22px;
+         }
+         #main-cart-footer .dc-cart-summary .totals {
+           justify-content: space-between;
+           margin: 0;
+         }
+         #main-cart-footer .dc-cart-summary .tax-note {
+           text-align: left;
+           margin: 8px 0 0;
+           display: block;
+         }
+         #main-cart-footer .dc-cart-summary cart-note.cart__note.field {
+           width: 100% !important;
+           margin: 0;
+         }
+         #main-cart-footer .dc-cart-summary .cart__note .field__input {
+           height: 9rem;
+           margin-top: 10px;
+           background: #FFFFFF;
+         }
+         @media screen and (max-width: 899px) {
+           #main-cart-footer .dc-cart-grid {
+             grid-template-columns: 1fr;
+             gap: 20px;
+           }
+         }
 {%- endstyle -%}
 <div class="page-width{% if cart == empty %} is-empty{% endif %}" id="main-cart-footer" data-id="{{ section.id }}">
   <div>
-    <div class="cart__footer">
-      {%- if settings.show_cart_note -%}
-        <cart-note class="cart__note field">
-          <div>
-            <div>
-              <span>
-                {%- render 'icon-note' -%}
-                {{- 'sections.cart.note' | t -}}
-              </span>
-            </div>
-            <textarea
-              class="text-area field__input"
-              name="note"
-              form="cart"
-              id="Cart-note"
-              placeholder="{{ 'sections.cart.note_text' | t }}"
-            >{{ cart.note }}</textarea>
-          </div>
-        </cart-note>
-      {%- endif -%}
-
-      <div class="cart__blocks">
+    <div class="cart__footer dc-cart-grid">
+      <div class="dc-cart-summary">
         {% for block in section.blocks %}
           {%- case block.type -%}
             {%- when '@app' -%}
@@ -123,13 +148,35 @@
                   {%- endif -%}
                 </small>
               </div>
-            {%- else -%}
-              {%- render 'isp-cart-checkout-gate' -%}
           {%- endcase -%}
         {% endfor %}
 
+        {%- if settings.show_cart_note -%}
+          <cart-note class="cart__note field">
+            <div>
+              <div>
+                <span>
+                  {%- render 'icon-note' -%}
+                  {{- 'sections.cart.note' | t -}}
+                </span>
+              </div>
+              <textarea
+                class="text-area field__input"
+                name="note"
+                form="cart"
+                id="Cart-note"
+                placeholder="{{ 'sections.cart.note_text' | t }}"
+              >{{ cart.note }}</textarea>
+            </div>
+          </cart-note>
+        {%- endif -%}
+
         <div id="cart-errors"></div>
         <div class="discount">{% render 'dt-discount-code' %}</div>
+      </div>
+
+      <div class="cart__blocks dc-cart-gate-col">
+        {%- render 'isp-cart-checkout-gate' -%}
       </div>
     </div>
   </div>
