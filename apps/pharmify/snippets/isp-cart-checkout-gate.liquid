@@ -186,7 +186,13 @@
           title: {{ item.product.title | json }},
           sku: {{ item.sku | default: '' | json }},
           quantity: {{ item.quantity | json }},
-          price_clp: {{ item.final_line_price | divided_by: 100 | round | json }}
+          price_clp: {{ item.final_line_price | divided_by: 100 | round | json }},
+          availabilities: [
+            {% assign item_pickups = item.variant.store_availabilities | where: 'pick_up_enabled', true %}
+            {% for a in item_pickups %}
+              { name: {{ a.location.name | json }}, available: {{ a.available | json }} }{% unless forloop.last %},{% endunless %}
+            {% endfor %}
+          ]
         }{% unless forloop.last %},{% endunless %}
       {% endfor %}
     ];
@@ -222,22 +228,87 @@
       return dv === expected;
     }
 
-    function syncBranch() {
-      if (!branchSelect) return;
-      try {
-        var raw = localStorage.getItem('drchase_branch_v1');
-        if (!raw) return;
-        var saved = JSON.parse(raw);
-        if (saved && saved.code && branchSelect.querySelector('option[value="' + saved.code + '"]')) {
-          branchSelect.value = saved.code;
-        }
-      } catch (e) {}
+    var ALL_BRANCHES = [
+      { code: 'SUC-01', name: 'Chillán Centro', label: 'Chillán Centro — Constitución 810, Chillán' },
+      { code: 'SUC-04', name: 'Chillán · 5 de Abril', label: 'Chillán · 5 de Abril — 5 de Abril 786, Chillán' },
+      { code: 'SUC-02', name: 'Chillán · Alonso de Ercilla', label: 'Chillán · Alonso de Ercilla — Alonso de Ercilla 4980, Chillán' },
+      { code: 'SUC-03', name: 'Concepción', label: 'Concepción — Av. Ramón Carrasco 684, Concepción' }
+    ];
+
+    function normStr(s) {
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
     }
 
-    syncBranch();
+    function branchHasFullCartStock(branchName) {
+      var target = normStr(branchName);
+      var anyConfigured = false;
+      for (var i = 0; i < CART_ITEMS.length; i++) {
+        var avs = CART_ITEMS[i].availabilities || [];
+        if (avs.length === 0) continue;
+        anyConfigured = true;
+        var match = avs.find(function(a) {
+          var n = normStr(a.name);
+          return n === target || n.indexOf(target) >= 0 || target.indexOf(n) >= 0;
+        });
+        if (!match || !match.available) return false;
+      }
+      return anyConfigured ? true : true;
+    }
+
+    function hasAnyPickupConfig() {
+      return CART_ITEMS.some(function(it) { return (it.availabilities || []).length > 0; });
+    }
+
+    function renderSmartBranchOptions(preferredCode) {
+      if (!branchSelect) return;
+      var pickupActive = hasAnyPickupConfig();
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem('drchase_branch_v1') || 'null'); } catch (e) {}
+      var pref = preferredCode || (saved && saved.code) || 'SUC-01';
+
+      var enriched = ALL_BRANCHES.map(function(b, idx) {
+        var hasStock = pickupActive ? branchHasFullCartStock(b.name) : true;
+        var isPreferred = b.code === pref;
+        return {
+          code: b.code,
+          name: b.name,
+          label: b.label,
+          hasStock: hasStock,
+          isPreferred: isPreferred,
+          origIdx: idx
+        };
+      });
+
+      // Ordenar: primero las que tienen stock, priorizando la más cercana / seleccionada
+      enriched.sort(function(a, b) {
+        if (a.hasStock !== b.hasStock) return a.hasStock ? -1 : 1;
+        if (a.isPreferred !== b.isPreferred) return a.isPreferred ? -1 : 1;
+        return a.origIdx - b.origIdx;
+      });
+
+      var anyWithStock = enriched.some(function(b) { return b.hasStock; });
+      branchSelect.textContent = '';
+      enriched.forEach(function(b) {
+        var opt = document.createElement('option');
+        opt.value = b.code;
+        var suffix = '';
+        if (b.isPreferred && b.hasStock) suffix = ' (Tu sucursal más cercana)';
+        else if (pickupActive && !b.hasStock) suffix = ' — Sin stock para este pedido';
+        opt.textContent = b.label + suffix;
+        if (pickupActive && !b.hasStock && anyWithStock) {
+          opt.disabled = true;
+        }
+        branchSelect.appendChild(opt);
+      });
+
+      var firstEnabled = enriched.find(function(b) { return b.hasStock; }) || enriched[0];
+      if (firstEnabled) branchSelect.value = firstEnabled.code;
+    }
+
+    renderSmartBranchOptions();
     window.addEventListener('drchase:branch-changed', function(e) {
-      if (branchSelect && e.detail && e.detail.code && branchSelect.querySelector('option[value="' + e.detail.code + '"]')) {
-        branchSelect.value = e.detail.code;
+      if (e.detail && e.detail.code) {
+        renderSmartBranchOptions(e.detail.code);
       }
     });
 
@@ -445,10 +516,20 @@
         statusEl.className = 'dc-alert dc-alert--success';
         statusEl.textContent = '¡Listo! Redirigiendo al pago seguro de Shopify...';
 
-        var checkoutUrl = appliedDiscountCode
-          ? '/checkout?discount=' + encodeURIComponent(appliedDiscountCode)
-          : '/checkout';
-        window.location.href = checkoutUrl;
+        // Autocompletar correo, nombre, apellido y teléfono en Shopify Checkout
+        var fullNameParts = attrs.buyer_full_name.split(/\s+/).filter(Boolean);
+        var firstName = fullNameParts[0] || '';
+        var lastName = fullNameParts.slice(1).join(' ') || '';
+
+        var checkoutParams = new URLSearchParams();
+        if (attrs.buyer_email) checkoutParams.set('checkout[email]', attrs.buyer_email);
+        if (firstName) checkoutParams.set('checkout[shipping_address][first_name]', firstName);
+        if (lastName) checkoutParams.set('checkout[shipping_address][last_name]', lastName);
+        if (attrs.buyer_phone) checkoutParams.set('checkout[shipping_address][phone]', attrs.buyer_phone);
+        checkoutParams.set('checkout[shipping_address][country]', 'CL');
+        if (appliedDiscountCode) checkoutParams.set('discount', appliedDiscountCode);
+
+        window.location.href = '/checkout?' + checkoutParams.toString();
       } catch (err) {
         submitBtn.disabled = false;
         statusEl.className = 'dc-alert dc-alert--danger';
